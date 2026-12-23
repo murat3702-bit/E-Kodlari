@@ -37,6 +37,8 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     private val repo = Repo(app)
     private val prefs = app.getSharedPreferences("ui", 0)
     var theme by mutableStateOf(prefs.getString("theme", "Açık")!!); private set
+    var savedFilter by mutableStateOf(prefs.getString("quick_filter", "all")!!); private set
+    var savedBlock by mutableStateOf(prefs.getString("block_id", "100_199")!!); private set
     var codes by mutableStateOf(emptyList<ECodeEntity>()); private set
     var blocks by mutableStateOf(emptyList<BlockEntity>()); private set
     var product by mutableStateOf<BarcodeProductEntity?>(null); private set
@@ -49,6 +51,8 @@ class MainVm(app: Application) : AndroidViewModel(app) {
         catch (e: Exception) { error = "Veri yüklenemedi: ${e.message}" }
     } }
     fun pickTheme(t: String) { theme = t; prefs.edit().putString("theme", t).apply() }
+    fun pickFilter(f: String) { savedFilter = f; prefs.edit().putString("quick_filter", f).apply() }
+    fun pickBlock(b: String) { savedBlock = b; prefs.edit().putString("block_id", b).apply() }
     fun clearBarcodeResult() { job?.cancel(); product = null; message = null; loading = false }
     fun lookup(b: String) {
         job?.cancel(); product = null; message = null
@@ -332,8 +336,8 @@ fun FilterSheetButton(
 fun App(vm: MainVm) {
     var tab by rememberSaveable { mutableStateOf("kod") }
     var query by rememberSaveable { mutableStateOf("") }
-    var quickFilter by rememberSaveable { mutableStateOf("all") }
-    var block by rememberSaveable { mutableStateOf("100_199") }
+    val quickFilter = vm.savedFilter
+    val block = vm.savedBlock
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var settings by remember { mutableStateOf(false) }
     var barcode by rememberSaveable { mutableStateOf("") }
@@ -343,10 +347,12 @@ fun App(vm: MainVm) {
     LaunchedEffect(focusAsk) { if (focusAsk > 0) { delay(200); focus.requestFocus() } }
     val selected = vm.codes.find { it.kod == detail }
 
+    // 1. Detay sayfası açıksa -> Detaydan çık (Filtre ve Kod Aralığı seçimleri aynen korunur)
     BackHandler(enabled = selected != null) {
         detail = null
     }
 
+    // 2. Barkod sekmesindeyse -> Önce sorgu sonucunu temizle, yoksa E kodları sekmesine dön
     BackHandler(enabled = selected == null && !scan && !settings && tab == "barkod") {
         if (vm.product != null || vm.message != null) {
             vm.clearBarcodeResult()
@@ -355,17 +361,13 @@ fun App(vm: MainVm) {
         }
     }
 
-    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && (query.isNotEmpty() || quickFilter != "all")) {
-        if (query.isNotEmpty()) {
-            query = ""
-        } else {
-            quickFilter = "all"
-        }
+    // 3. E kodları sekmesinde arama metni yazılıysa -> Sadece arama metnini temizle
+    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isNotEmpty()) {
+        query = ""
     }
 
-    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isEmpty() && quickFilter == "all" && block != "100_199") {
-        block = "100_199"
-    }
+    // Not: Filtre ve Kod Aralığı kalıcı olduğu için geri tuşu bunları sıfırlamaz;
+    // kullanıcı seçtiği filtre ve kod aralığında kalır, ana ekrandayken geri tuşu doğrudan uygulamadan çıkar.
 
     val filterOptions = listOf(
         SelectorOption("all", "Tümü", "Tümü", "Tüm katkı maddelerini göster"),
@@ -446,9 +448,9 @@ fun App(vm: MainVm) {
                                 options = filterOptions,
                                 selectedId = quickFilter,
                                 onSelect = { newFilter ->
-                                    quickFilter = newFilter
+                                    vm.pickFilter(newFilter)
                                     if (newFilter != "all" && block != "all_blocks") {
-                                        block = "all_blocks"
+                                        vm.pickBlock("all_blocks")
                                     }
                                 },
                                 modifier = Modifier.weight(1f)
@@ -459,7 +461,7 @@ fun App(vm: MainVm) {
                                 options = blockOptions,
                                 selectedId = block,
                                 onSelect = { newBlock ->
-                                    block = newBlock
+                                    vm.pickBlock(newBlock)
                                 },
                                 modifier = Modifier.weight(1f)
                             )
