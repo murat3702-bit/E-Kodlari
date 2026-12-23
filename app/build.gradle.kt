@@ -9,15 +9,12 @@ android {
     namespace = "com.ekod.app"
     compileSdk = 35
 
-    val envVersionCode = System.getenv("VERSION_CODE")?.toIntOrNull()
-    val envVersionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() }
-
     defaultConfig {
         applicationId = "com.ekod.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = envVersionCode ?: 1
-        versionName = envVersionName ?: "1.0"
+        versionCode = 1
+        versionName = "1.00"
     }
 
     val ks = System.getenv("KEYSTORE_FILE")
@@ -25,8 +22,8 @@ android {
         if (!ks.isNullOrBlank()) {
             create("release") {
                 storeFile = file(ks)
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
+                storePassword = System.getenv("KEY_STORE_PASSWORD")
+                keyAlias = System.getenv("ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
             }
         }
