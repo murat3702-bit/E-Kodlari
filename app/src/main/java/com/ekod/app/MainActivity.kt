@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,9 +19,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.*
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
@@ -89,6 +96,111 @@ fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) ->
     }
 
 @Composable
+fun ThreeDotsIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(22.dp)) {
+        val r = 2.dp.toPx()
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val gap = 6.dp.toPx()
+        drawCircle(tint, radius = r, center = Offset(cx, cy - gap))
+        drawCircle(tint, radius = r, center = Offset(cx, cy))
+        drawCircle(tint, radius = r, center = Offset(cx, cy + gap))
+    }
+}
+
+@Composable
+fun SearchMagnifierIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(18.dp)) {
+        val sw = 1.8.dp.toPx()
+        val r = size.minDimension * 0.32f
+        val center = Offset(size.width * 0.42f, size.height * 0.42f)
+        drawCircle(tint, radius = r, center = center, style = Stroke(width = sw))
+        val start = Offset(center.x + r * 0.72f, center.y + r * 0.72f)
+        val end = Offset(size.width * 0.88f, size.height * 0.88f)
+        drawLine(tint, start = start, end = end, strokeWidth = sw, cap = StrokeCap.Round)
+    }
+}
+
+@Composable
+fun CompactSearchBox(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    onSearchClick: (() -> Unit)? = null
+) {
+    val p = LocalECodePalette.current
+    var focused by remember { mutableStateOf(false) }
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(44.dp),
+        shape = CircleShape,
+        color = p.card,
+        border = BorderStroke(1.dp, if (focused) p.accent else p.border)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = 16.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = p.title),
+                cursorBrush = SolidColor(p.accent),
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
+                modifier = Modifier
+                    .weight(1f)
+                    .onFocusChanged { focused = it.isFocused },
+                decorationBox = { innerTextField ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (value.isEmpty()) {
+                            Text(
+                                text = placeholder,
+                                color = p.body,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        innerTextField()
+                    }
+                }
+            )
+
+            if (value.isNotEmpty()) {
+                Surface(
+                    onClick = { onValueChange("") },
+                    shape = CircleShape,
+                    color = p.body.copy(alpha = 0.14f),
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("✕", color = p.body, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+
+            IconButton(
+                onClick = { onSearchClick?.invoke() },
+                enabled = onSearchClick != null,
+                modifier = Modifier.size(34.dp)
+            ) {
+                SearchMagnifierIcon(tint = if (onSearchClick != null) p.accent else p.body)
+            }
+        }
+    }
+}
+
+@Composable
 fun FilterDropdown(
     prefix: String,
     items: List<Pair<String, String>>,
@@ -110,7 +222,7 @@ fun FilterDropdown(
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -239,17 +351,29 @@ fun App(vm: MainVm) {
                 }
                 item { Text(LEGAL, style = MaterialTheme.typography.bodySmall) }
             } else {
-                item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.weight(1f)) { Chips(listOf("kod" to "E kodları", "barkod" to "Barkod"), tab) { tab = it } }
-                    TextButton({ settings = true }) { Text("Ayarlar") }
-                } }
+                item {
+                    val p = LocalECodePalette.current
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(Modifier.weight(1f)) { Chips(listOf("kod" to "E kodları", "barkod" to "Barkod"), tab) { tab = it } }
+                        IconButton(onClick = { settings = true }) {
+                            ThreeDotsIcon(tint = p.accent)
+                        }
+                    }
+                }
                 if (tab == "kod") {
-                    item { OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
-                        shape = CircleShape,
-                        placeholder = { Text("Kod, ad, kaynak veya risk ara", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("Sil") } }) }
+                    item {
+                        CompactSearchBox(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = "Kod, ad, kaynak veya risk ara",
+                            modifier = Modifier.focusRequester(focus),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+                        )
+                    }
 
-                    // İki yatay kaydırma satırı yerine yan yana 2 kompakt açılır menü
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -304,11 +428,26 @@ fun App(vm: MainVm) {
                     }
                     items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
                 } else {
-                    item { OutlinedTextField(barcode, { barcode = it.filter(Char::isDigit).take(14) },
-                        Modifier.fillMaxWidth().focusRequester(focus),
-                        shape = CircleShape,
-                        placeholder = { Text("Barkod numarası", maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)) }
+                    item {
+                        CompactSearchBox(
+                            value = barcode,
+                            onValueChange = { barcode = it.filter(Char::isDigit).take(14) },
+                            placeholder = "Barkod numarası",
+                            modifier = Modifier.focusRequester(focus),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Search
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    if (barcode.length >= 8 && !vm.loading) vm.lookup(barcode)
+                                }
+                            ),
+                            onSearchClick = if (barcode.length >= 8 && !vm.loading) {
+                                { vm.lookup(barcode) }
+                            } else null
+                        )
+                    }
                     item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button({ vm.lookup(barcode) }, enabled = barcode.length >= 8 && !vm.loading) { Text("Sorgula") }
                         OutlinedButton({ scan = true }) { Text("Kamerayla tara") }
