@@ -27,11 +27,11 @@ jobs:
         run: |
           FILE="app/build.gradle.kts"
 
-          CURRENT_CODE=$(grep -E 'versionCode' "$FILE" | grep -oE '[0-9]+' | head -n 1)
-          NEW_CODE=$((${CURRENT_CODE:-0} + 1 ))
+          CURRENT_CODE=$(grep -oE 'versionCode[[:space:]]*=[[:space:]]*[0-9]+' "$FILE" | grep -oE '[0-9]+' | head -n 1)
+          NEW_CODE=$(( ${CURRENT_CODE:-0} + 1 ))
           sed -i -E "s/(versionCode[[:space:]]*=[[:space:]]*)[0-9]+/\1$NEW_CODE/" "$FILE"
 
-          CURRENT_NAME=$(grep -E 'versionName' "$FILE" | grep -oE '[0-9]+\.[0-9]+' | head -n 1)
+          CURRENT_NAME=$(grep -oE 'versionName[[:space:]]*=[[:space:]]*"[0-9]+\.[0-9]+"' "$FILE" | grep -oE '[0-9]+\.[0-9]+' | head -n 1)
           if [ -z "$CURRENT_NAME" ]; then
             echo "HATA: versionName bulunamadı!"
             exit 1
@@ -45,50 +45,57 @@ jobs:
             MINOR=0
           fi
           NEW_NAME=$(printf "%d.%02d" "$MAJOR" "$MINOR")
-          sed -i -E "s/(versionName[[:space:]]*=[[:space:]]*\")[^\"]+(\")/\1$NEW_NAME\2/" "$FILE"
+          sed -i -E "s/(versionName[[:space:]]*=[[:space:]]*\")[0-9]+\.[0-9]+(\")/\1$NEW_NAME\2/" "$FILE"
 
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
           git add "$FILE"
           if ! git diff --cached --quiet; then
-            git commit -m "chore: sürüm güncellendi v$NEW_NAME (code$NEW_CODE) [skip ci]"
+            git commit -m "chore: sürüm güncellendi v$NEW_NAME (code $NEW_CODE) [skip ci]"
             git pull --rebase origin "${{ github.ref_name }}"
             git push
           fi
 
           echo "new_name=$NEW_NAME" >> "$GITHUB_OUTPUT"
-          echo "new_code=$NEW_CODE" >> "$GITHUB_OUTPUT"
 
-      - name: JDK 17
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+          cache-disabled: true
 
-      - name: Keystore Oluştur
-        env:
-          KS: ${{ secrets.SIGNING_KEY }}
-        run: |
-          test -n "$KS"
-          echo "$KS" \vert{} base64 --decode > "$RUNNER_TEMP/release.jks"
-          test -s "$RUNNER_TEMP/release.jks"
-          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Build Release APK
+        run: gradle :app:assembleRelease --no-daemon --no-build-cache
 
-      - name: Release APK derle
+      - name: Sign Release APK
         env:
-          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          gradle :app:assembleRelease --no-daemon
+          test -n "$SIGNING_KEY"
+          printf '%s' "$SIGNING_KEY" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release-key.jks"
+          test -s "$RUNNER_TEMP/release-key.jks"
+
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
           SRC_APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
           test -n "$SRC_APK"
-          cp "$SRC_APK" "EKodlari-v${{ steps.version.outputs.new_name }}.apk"
+
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$SRC_APK" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/release-key.jks" \
+            --ks-key-alias "$ALIAS" \
+            --ks-pass "pass:$KEY_STORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --out "EKodlari-v${{ steps.version.outputs.new_name }}.apk" \
+            "$RUNNER_TEMP/aligned.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
