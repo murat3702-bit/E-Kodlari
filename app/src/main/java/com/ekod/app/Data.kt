@@ -22,6 +22,42 @@ fun codeNorm(s: String): String {
     return if (c.firstOrNull()?.isDigit() == true) "e$c" else c
 }
 
+private val AllergenTrMap = mapOf(
+    "milk" to "Süt",
+    "nuts" to "Sert kabuklu yemişler (Fındık, badem vb.)",
+    "peanuts" to "Yer fıstığı",
+    "soybeans" to "Soya fasulyesi",
+    "soya" to "Soya",
+    "gluten" to "Gluten",
+    "wheat" to "Buğday",
+    "eggs" to "Yumurta",
+    "egg" to "Yumurta",
+    "fish" to "Balık",
+    "crustaceans" to "Kabuklu deniz ürünleri",
+    "molluscs" to "Yumuşakçalar",
+    "mustard" to "Hardal",
+    "celery" to "Kereviz",
+    "sesame-seeds" to "Susam",
+    "sesame" to "Susam",
+    "sulphur-dioxide-and-sulphites" to "Kükürt dioksit ve sülfitler",
+    "sulphites" to "Sülfitler",
+    "lupin" to "Acı bakla"
+)
+
+fun translateAllergens(raw: String): String {
+    return raw.split(",", "\n")
+        .map { it.trim().removePrefix("en:").removePrefix("tr:") }
+        .filter { it.isNotBlank() }
+        .map { token ->
+            val key = token.lowercase(Locale.ROOT)
+            AllergenTrMap[key] ?: token.replaceFirstChar { ch ->
+                if (ch.isLowerCase()) ch.titlecase(Locale("tr", "TR")) else ch.toString()
+            }
+        }
+        .distinct()
+        .joinToString(", ")
+}
+
 @Entity(tableName = "e_codes")
 data class ECodeEntity(@PrimaryKey val kod: String, val codeNorm: String, val ad: String, val kaynak: String,
     val kisaVade: String, val uzunVade: String, val alerji: String, val blockId: String, val searchText: String) {
@@ -89,7 +125,7 @@ fun match(tag: String, all: List<ECodeEntity>): Pair<String, List<ECodeEntity>> 
 class Repo(private val ctx: Context) {
     private val db = Room.databaseBuilder(ctx, Db::class.java, "ekod.db").build()
     val dao = db.dao()
-    private val api = Retrofit.Builder().baseUrl("https://world.openfoodfacts.org/")
+    private val api = Retrofit.Builder().baseUrl("https://openfoodfacts.org")
         .client(OkHttpClient.Builder().callTimeout(6, TimeUnit.SECONDS).addInterceptor {
             it.proceed(it.request().newBuilder().header("User-Agent", "EKodRehberi/1.0 (Android)").build())
         }.build())
@@ -118,14 +154,22 @@ class Repo(private val ctx: Context) {
 
     /* null = bulunamadı; ağ hataları istisna olarak yükselir. */
     suspend fun lookup(barcode: String, all: List<ECodeEntity>): BarcodeProductEntity? {
-        dao.product(barcode)?.let { return it }
+        dao.product(barcode)?.let { cached ->
+            val translated = translateAllergens(cached.alerjen)
+            return if (translated != cached.alerjen) {
+                cached.copy(alerjen = translated).also { dao.putProduct(it) }
+            } else {
+                cached
+            }
+        }
         val r = try { api.product(barcode) } catch (e: HttpException) { if (e.code() == 404) return null else throw e }
         val p = r.product?.takeIf { r.status != 0 } ?: return null
         val matches = p.additives_tags.orEmpty().joinToString("\n") { tag ->
             val (status, hit) = match(tag, all)
             "$tag|$status|${hit.joinToString(";") { it.kod }}"
         }
-        val allergens = listOfNotNull(p.allergens, p.allergens_from_ingredients).filter { it.isNotBlank() }.joinToString("\n")
+        val rawAllergens = listOfNotNull(p.allergens, p.allergens_from_ingredients).filter { it.isNotBlank() }.joinToString(",")
+        val allergens = translateAllergens(rawAllergens)
         return BarcodeProductEntity(barcode, p.product_name_tr?.ifBlank { null } ?: p.product_name.orEmpty(),
             p.brands.orEmpty(), allergens, matches, System.currentTimeMillis()).also { dao.putProduct(it) }
     }

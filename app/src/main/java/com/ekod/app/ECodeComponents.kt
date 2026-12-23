@@ -51,16 +51,13 @@ fun badgeColorsFor(kaynak: String, p: ECodePalette): BadgeColors {
 }
 
 private val AttentionOrange = Color(0xFFFF9F43)
-/* Elle işaretlenen kodlar; yenilerini buraya ekleyin. */
-private val FlaggedCodes = setOf("E555", "E559")
 
-/* İşaretli kodlar ve alüminyum takibi olanlar turuncu çizgi alır. */
-fun attentionBorder(item: ECodeEntity): Color? =
-    AttentionOrange.takeIf { item.kod in FlaggedCodes || "aluminyum" in fold("${item.ad} ${item.uzunVade}") }
+/* Tüm E-kodu rozetleri dış kenarında turuncu çizgi alır. */
+fun attentionBorder(item: ECodeEntity): Color = AttentionOrange
 
 @Composable
 fun ECodeBadge(code: String, colors: BadgeColors, modifier: Modifier = Modifier,
-    borderColor: Color? = null, borderWidth: Dp = 1.dp) =
+    borderColor: Color? = AttentionOrange, borderWidth: Dp = 1.dp) =
     Surface(modifier, shape = RoundedCornerShape(8.dp), color = colors.container, contentColor = colors.content,
         border = borderColor?.let { BorderStroke(borderWidth, it) }) {
         Text(code, Modifier.padding(horizontal = 10.dp, vertical = 5.dp), maxLines = 1, softWrap = false,

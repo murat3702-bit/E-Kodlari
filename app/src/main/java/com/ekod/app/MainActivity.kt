@@ -39,6 +39,7 @@ class MainVm(app: Application) : AndroidViewModel(app) {
         catch (e: Exception) { error = "Veri yüklenemedi: ${e.message}" }
     } }
     fun pickTheme(t: String) { theme = t; prefs.edit().putString("theme", t).apply() }
+    fun clearBarcodeResult() { job?.cancel(); product = null; message = null; loading = false }
     fun lookup(b: String) {
         job?.cancel(); product = null; message = null
         job = viewModelScope.launch {
@@ -97,7 +98,30 @@ fun App(vm: MainVm) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(focusAsk) { if (focusAsk > 0) { delay(200); focus.requestFocus() } }
     val selected = vm.codes.find { it.kod == detail }
-    BackHandler(selected != null) { detail = null }
+
+    // 1. Detay sayfası açıksa -> Detaydan çık
+    BackHandler(enabled = selected != null) {
+        detail = null
+    }
+
+    // 2. Barkod sekmesindeyse -> Önce sorgu sonucunu temizle, yoksa E kodları sekmesine dön
+    BackHandler(enabled = selected == null && !scan && !settings && tab == "barkod") {
+        if (vm.product != null || vm.message != null) {
+            vm.clearBarcodeResult()
+        } else {
+            tab = "kod"
+        }
+    }
+
+    // 3. E kodları sekmesinde arama açıksa -> Aramayı temizle
+    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isNotEmpty()) {
+        query = ""
+    }
+
+    // 4. E kodları sekmesinde ilk blok dışındaysa -> Ana bloğa (100_199) dön
+    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isEmpty() && block != "100_199") {
+        block = "100_199"
+    }
 
     Scaffold { pad ->
         LazyColumn(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
@@ -150,29 +174,3 @@ fun App(vm: MainVm) {
                     vm.product?.let { p ->
                         item { Info(p.ad.ifBlank { "Adsız ürün" }, "${p.marka}\nBarkod: ${p.barkod}") }
                         item { Info("Ürün alerjen uyarısı", p.alerjen.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." }) }
-                        if (p.eslesme.isBlank()) item { Text("Kayıtta katkı etiketi yok. Bu, üründe katkı olmadığı anlamına gelmez.") }
-                        p.eslesme.lines().filter { it.isNotBlank() }.forEach { line ->
-                            val (tag, status, kods) = line.split("|")
-                            val label = tag.substringAfter(':').uppercase(java.util.Locale.ROOT)
-                            if (status == UNVERIFIED) item { Info(label, UNVERIFIED) }
-                            else kods.split(";").forEach { k ->
-                                vm.codes.find { it.kod == k }?.let { c ->
-                                    item { ECodeRowCard(c, onClick = { detail = k }, note = if (status == "tam") "Etiket: $label" else "Etiket: $label (ana koddan yaklaşık eşleşme)") }
-                                }
-                            }
-                        }
-                        item { Text("Ürün verisi: Open Food Facts (ODbL)", style = MaterialTheme.typography.bodySmall) }
-                    }
-                }
-            }
-        }
-    }
-    if (scan) Scanner(
-        onCode = { scan = false; barcode = it; vm.lookup(it) },
-        onClose = { scan = false; focusAsk++ })
-    if (settings) AlertDialog({ settings = false }, confirmButton = { TextButton({ settings = false }) { Text("Kapat") } },
-        title = { Text("Ayarlar") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Chips(listOf("Açık", "Koyu", "OLED").map { it to it }, vm.theme) { vm.pickTheme(it) }
-            Text(LEGAL)
-        } })
-}
