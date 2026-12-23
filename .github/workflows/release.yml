@@ -1,69 +1,97 @@
-# Secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
-name: Signed release APK
+name: Build Signed Release APK
+
 on:
-  workflow_dispatch:
-    inputs:
-      version_code:
-        description: 'Opsiyonel manuel versionCode (boşsa run_number kullanılır)'
-        required: false
-        type: string
   push:
-    tags:
-      - 'v*'
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Sürümü hesapla ve güncelle
+        id: version
+        run: |
+          FILE="app/build.gradle.kts"
+
+          CURRENT_CODE=$(grep -E 'versionCode' "$FILE" | grep -oE '[0-9]+' | head -n 1)
+          NEW_CODE=$(( ${CURRENT_CODE:-0} + 1 ))
+          sed -i -E "s/(versionCode[[:space:]]*=[[:space:]]*)[0-9]+/\1$NEW_CODE/" "$FILE"
+
+          CURRENT_NAME=$(grep -E 'versionName' "$FILE" | grep -oE '[0-9]+\.[0-9]+' | head -n 1)
+          if [ -z "$CURRENT_NAME" ]; then
+            echo "HATA: versionName bulunamadı!"
+            exit 1
+          fi
+
+          MAJOR=$(echo "$CURRENT_NAME" | cut -d'.' -f1)
+          MINOR=$(echo "$CURRENT_NAME" | cut -d'.' -f2)
+          MINOR=$((10#$MINOR + 1))
+          if [ "$MINOR" -gt 99 ]; then
+            MAJOR=$((MAJOR + 1))
+            MINOR=0
+          fi
+          NEW_NAME=$(printf "%d.%02d" "$MAJOR" "$MINOR")
+          sed -i -E "s/(versionName[[:space:]]*=[[:space:]]*\")[^\"]+(\")/\1$NEW_NAME\2/" "$FILE"
+
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          git add "$FILE"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sürüm güncellendi v$NEW_NAME (code $NEW_CODE) [skip ci]"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push
+          fi
+
+          echo "new_name=$NEW_NAME" >> "$GITHUB_OUTPUT"
+          echo "new_code=$NEW_CODE" >> "$GITHUB_OUTPUT"
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.10.2
-
-      - name: Compute version
-        id: ver
-        run: |
-          RAW_TAG="${GITHUB_REF_NAME#v}"
-          if [[ "$GITHUB_REF_TYPE" == "tag" && "$RAW_TAG" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
-            VERSION_NAME="$RAW_TAG"
-          else
-            VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
-          fi
-
-          if [[ -n "${{ inputs.version_code }}" ]]; then
-            VERSION_CODE="${{ inputs.version_code }}"
-          else
-            VERSION_CODE="${GITHUB_RUN_NUMBER}"
-          fi
-
-          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          gradle-version: '8.10.2'
 
       - name: Keystore
         env:
-          KS: ${{ secrets.KEYSTORE_BASE64 }}
+          KS: ${{ secrets.SIGNING_KEY }}
         run: |
           test -n "$KS"
           printf '%s' "$KS" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.jks"
           test -s "$RUNNER_TEMP/release.jks"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Build signed release APK
-        run: gradle --no-daemon :app:assembleRelease
+      - name: Release APK derle
         env:
-          VERSION_CODE: ${{ env.VERSION_CODE }}
-          VERSION_NAME: ${{ env.VERSION_NAME }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          gradle :app:assembleRelease --no-daemon
+          SRC_APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
+          test -n "$SRC_APK"
+          cp "$SRC_APK" "EKodlari-v${{ steps.version.outputs.new_name }}.apk"
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: app-release-apk-v${{ env.VERSION_NAME }}-${{ env.VERSION_CODE }}
-          path: app/build/outputs/apk/release/*.apk
+          name: apk-v${{ steps.version.outputs.new_name }}
+          path: EKodlari-v${{ steps.version.outputs.new_name }}.apk
