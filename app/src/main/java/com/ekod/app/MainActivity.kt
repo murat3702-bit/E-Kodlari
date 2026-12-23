@@ -90,6 +90,7 @@ fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) ->
 fun App(vm: MainVm) {
     var tab by rememberSaveable { mutableStateOf("kod") }
     var query by rememberSaveable { mutableStateOf("") }
+    var quickFilter by rememberSaveable { mutableStateOf("all") }
     var block by rememberSaveable { mutableStateOf("100_199") }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var settings by remember { mutableStateOf(false) }
@@ -112,11 +113,15 @@ fun App(vm: MainVm) {
         }
     }
 
-    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isNotEmpty()) {
-        query = ""
+    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && (query.isNotEmpty() || quickFilter != "all")) {
+        if (query.isNotEmpty()) {
+            query = ""
+        } else {
+            quickFilter = "all"
+        }
     }
 
-    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isEmpty() && block != "100_199") {
+    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isEmpty() && quickFilter == "all" && block != "100_199") {
         block = "100_199"
     }
 
@@ -134,12 +139,13 @@ fun App(vm: MainVm) {
                         Text(selected.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall)
                     }
                 }
+                item { QuickSummaryCard(selected) }
                 item { Info("Kaynak", selected.kaynak) }
-                item { Info("Kısa vade", selected.kisaVade) }
-                item { Info("Uzun vade", selected.uzunVade) }
-                item { Info("Alerji ve kanserojenlik", selected.alerji) }
+                item { Info("Kısa vade", selected.kisaVade, highlightRisk = true) }
+                item { Info("Uzun vade", selected.uzunVade, highlightRisk = true) }
+                item { Info("Alerji ve kanserojenlik", selected.alerji, highlightRisk = true) }
                 if (tab == "barkod") vm.product?.takeIf { it.alerjen.isNotBlank() }?.let {
-                    item { Info("Ürün alerjen uyarısı", it.alerjen) }
+                    item { Info("Ürün alerjen uyarısı", it.alerjen, highlightRisk = true) }
                 }
                 item { Text(LEGAL, style = MaterialTheme.typography.bodySmall) }
             } else {
@@ -152,12 +158,40 @@ fun App(vm: MainVm) {
                         shape = CircleShape,
                         placeholder = { Text("Kod, ad, kaynak veya risk ara", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("Sil") } }) }
-                    val list = if (query.isBlank()) {
+                    item {
+                        Chips(
+                            items = listOf(
+                                "all" to "Tümü",
+                                "risky" to "Sadece Riskliler",
+                                "natural" to "Doğal",
+                                "synthetic" to "Sentetik",
+                                "animal" to "Hayvansal / Hassasiyet"
+                            ),
+                            selected = quickFilter,
+                            pick = { quickFilter = it }
+                        )
+                    }
+                    val baseList = if (query.isBlank() && quickFilter == "all") {
                         item { Chips(vm.blocks.map { it.id to it.aralik }, block) { block = it } }
                         vm.blocks.find { it.id == block }?.let { item { ECodeHeaderCard(it.title, it.note) } }
                         vm.codes.filter { it.blockId == block }
-                    } else searchCodes(query, vm.codes, vm.blocks)
-                    if (list.isEmpty() && query.isNotBlank()) item { Text("Eşleşen kod yok.") }
+                    } else if (query.isBlank()) {
+                        vm.codes
+                    } else {
+                        searchCodes(query, vm.codes, vm.blocks)
+                    }
+
+                    val list = when (quickFilter) {
+                        "risky" -> baseList.filter { isRiskyCode(it) }
+                        "natural" -> baseList.filter { isNaturalCode(it) }
+                        "synthetic" -> baseList.filter { isSyntheticCode(it) }
+                        "animal" -> baseList.filter { isAnimalSensitive(it) }
+                        else -> baseList
+                    }
+
+                    if (list.isEmpty() && (query.isNotBlank() || quickFilter != "all")) {
+                        item { Text("Bu filtreye uygun E kodu bulunamadı.") }
+                    }
                     items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
                 } else {
                     item { OutlinedTextField(barcode, { barcode = it.filter(Char::isDigit).take(14) },
@@ -174,7 +208,7 @@ fun App(vm: MainVm) {
                     item { TextButton({ tab = "kod"; query = ""; focusAsk++ }) { Text("E kodu ile ara") } }
                     vm.product?.let { p ->
                         item { Info(p.ad.ifBlank { "Adsız ürün" }, "${p.marka}\nBarkod: ${p.barkod}") }
-                        item { Info("Ürün alerjen uyarısı", p.alerjen.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." }) }
+                        item { Info("Ürün alerjen uyarısı", p.alerjen.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." }, highlightRisk = p.alerjen.isNotBlank()) }
                         if (p.eslesme.isBlank()) item { Text("Kayıtta katkı etiketi yok. Bu, üründe katkı olmadığı anlamına gelmez.") }
                         p.eslesme.lines().filter { it.isNotBlank() }.forEach { line ->
                             val (tag, status, kods) = line.split("|")

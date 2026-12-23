@@ -58,18 +58,35 @@ data class WarningTag(
     val isHighRisk: Boolean
 )
 
+enum class RiskLevel { LOW, MODERATE, HIGH }
+
+data class QuickSummary(
+    val riskLevel: RiskLevel,
+    val riskText: String,
+    val sourceText: String,
+    val cautionGroups: String
+)
+
 private val FlaggedCodes = setOf("E555", "E559")
 
-fun extractWarningTags(item: ECodeEntity): List<WarningTag> {
-    val cleanAlerji = fold(item.alerji)
+private fun cleanNegativePhrases(text: String): String =
+    fold(text)
         .replace("kanserojen degil", "")
         .replace("kanserojenlik yok", "")
         .replace("kanserojen etki beklenmez", "")
         .replace("kanserojen riski yok", "")
-    val full = fold("${item.ad} ${item.kaynak} ${item.kisaVade} ${item.uzunVade}") + " " + cleanAlerji
+        .replace("yan etki beklenmez", "")
+        .replace("yan etkisi yok", "")
+        .replace("bilinen yan etkisi yoktur", "")
+        .replace("risk tasimaz", "")
+        .replace("riski yoktur", "")
+
+fun extractWarningTags(item: ECodeEntity): List<WarningTag> {
+    val cleanAlerji = cleanNegativePhrases(item.alerji)
+    val full = cleanNegativePhrases("${item.ad} ${item.kaynak} ${item.kisaVade} ${item.uzunVade}") + " " + cleanAlerji
     val tags = mutableListOf<WarningTag>()
 
-    if ("kanserojen" in cleanAlerji || "kanserojen" in fold(item.uzunVade)) {
+    if ("kanserojen" in cleanAlerji || "kanserojen" in cleanNegativePhrases(item.uzunVade)) {
         tags += WarningTag("Kanserojen Riski", WarningIconType.BIOHAZARD, true)
     }
     if ("yasakli" in full || "yasaklanmis" in full) {
@@ -96,7 +113,7 @@ fun extractWarningTags(item: ECodeEntity): List<WarningTag> {
     if ("palm" in full || "palmiye" in full) {
         tags += WarningTag("Palm Yağı", WarningIconType.LEAF, false)
     }
-    if ("domuz" in full || "jelatin" in full || "karmin" in full || "hayvansal" in full) {
+    if (isAnimalSensitive(item)) {
         tags += WarningTag("Hayvansal Kaynak", WarningIconType.ALERT, false)
     }
     if ("yuksek risk" in full && tags.none { it.isHighRisk }) {
@@ -109,13 +126,73 @@ fun extractWarningTags(item: ECodeEntity): List<WarningTag> {
 fun isRiskyCode(item: ECodeEntity): Boolean =
     extractWarningTags(item).any { it.isHighRisk }
 
-fun badgeColorsFor(item: ECodeEntity, p: ECodePalette): BadgeColors {
+fun isNaturalCode(item: ECodeEntity): Boolean {
     val s = fold(item.kaynak).replace("dogal benzeri", "").replace("dogal iz", "")
     val synthetic = listOf("sentetik", "kimyasal", "petrokimya").any { it in s }
     val natural = listOf("dogal", "fermantasyon", "bitkisel", "mikrobiyal").any { it in s }
+    return natural && !synthetic
+}
+
+fun isSyntheticCode(item: ECodeEntity): Boolean {
+    val s = fold(item.kaynak).replace("dogal benzeri", "").replace("dogal iz", "")
+    val synthetic = listOf("sentetik", "kimyasal", "petrokimya").any { it in s }
+    val natural = listOf("dogal", "fermantasyon", "bitkisel", "mikrobiyal").any { it in s }
+    return synthetic && !natural
+}
+
+fun isAnimalSensitive(item: ECodeEntity): Boolean {
+    val full = fold("${item.ad} ${item.kaynak}")
+    return listOf("domuz", "jelatin", "karmin", "hayvansal", "bocek", "kosnil", "sellak", "balmumu", "yag asitleri").any { it in full }
+}
+
+fun buildQuickSummary(item: ECodeEntity): QuickSummary {
+    val tags = extractWarningTags(item)
+    val highRisk = tags.any { it.isHighRisk }
+    val allText = cleanNegativePhrases("${item.kisaVade} ${item.uzunVade} ${item.alerji}")
+    val moderateRisk = !highRisk && (
+        tags.isNotEmpty() ||
+        listOf("asiri tuketim", "hassas", "alerji", "sindirim", "ishal", "mide", "sinirli", "dikkat").any { it in allText }
+    )
+
+    val level = when {
+        highRisk -> RiskLevel.HIGH
+        moderateRisk -> RiskLevel.MODERATE
+        else -> RiskLevel.LOW
+    }
+
+    val riskDesc = when (level) {
+        RiskLevel.HIGH -> "Yüksek Dikkat / Riskli Katkı Maddesi"
+        RiskLevel.MODERATE -> "Orta Seviye (Aşırı Tüketimde / Hassas Kişilerde Dikkat)"
+        RiskLevel.LOW -> "Düşük Risk (Genel Tüketimde Güvenli Kabul Edilir)"
+    }
+
+    val sourceDesc = when {
+        isAnimalSensitive(item) -> "Hayvansal / Karma Kaynaklı Olabilir (Helal/Vegan Hassasiyeti)"
+        isNaturalCode(item) -> "Doğal / Bitkisel veya Fermantasyon Kaynaklı"
+        isSyntheticCode(item) -> "Sentetik / Kimyasal Üretim"
+        else -> item.kaynak.take(65).let { if (item.kaynak.length > 65) "$it..." else it }
+    }
+
+    val groups = mutableListOf<String>()
+    val rawFull = fold("${item.kisaVade} ${item.uzunVade} ${item.alerji}")
+    if ("cocuk" in rawFull || "hiperaktivite" in rawFull || "bebek" in rawFull) groups += "Çocuklar ve bebekler"
+    if ("hamile" in rawFull || "gebe" in rawFull || "emziren" in rawFull) groups += "Hamile ve emzirenler"
+    if ("astim" in rawFull || "alerji" in cleanNegativePhrases(item.alerji) || "sulfit" in rawFull) groups += "Alerji ve astım hastaları"
+    if ("bobrek" in rawFull || "karaciger" in rawFull || "tansiyon" in rawFull) groups += "Kronik rahatsızlığı olanlar"
+
+    val cautionText = if (groups.isEmpty()) {
+        if (level == RiskLevel.LOW) "Özel bir risk grubu belirtilmemiş" else "Aşırı ve sık tüketimden kaçınılmalı"
+    } else {
+        groups.distinct().joinToString(", ")
+    }
+
+    return QuickSummary(level, riskDesc, sourceDesc, cautionText)
+}
+
+fun badgeColorsFor(item: ECodeEntity, p: ECodePalette): BadgeColors {
     val base = when {
-        synthetic && !natural -> p.synthetic
-        natural && !synthetic -> p.natural
+        isSyntheticCode(item) -> p.synthetic
+        isNaturalCode(item) -> p.natural
         else -> p.neutral
     }
     return if (isRiskyCode(item)) base.copy(content = p.riskyText) else base
@@ -184,6 +261,53 @@ fun WarningTagsRow(item: ECodeEntity, modifier: Modifier = Modifier) {
         tags.forEach { tag ->
             WarningTagChip(tag)
         }
+    }
+}
+
+@Composable
+fun QuickSummaryCard(item: ECodeEntity, modifier: Modifier = Modifier) {
+    val p = LocalECodePalette.current
+    val isDark = p.card == DarkPalette.card
+    val summary = remember(item.kod) { buildQuickSummary(item) }
+
+    val (accentColor, bgColor) = when (summary.riskLevel) {
+        RiskLevel.HIGH -> (if (isDark) Color(0xFFFF5252) else Color(0xFFC62828)) to (if (isDark) Color(0xFF1F0D10) else Color(0xFFFFF5F5))
+        RiskLevel.MODERATE -> (if (isDark) Color(0xFFFFB74D) else Color(0xFFEF6C00)) to (if (isDark) Color(0xFF1F180D) else Color(0xFFFFFBF0))
+        RiskLevel.LOW -> (if (isDark) Color(0xFF38E8B0) else Color(0xFF00694F)) to (if (isDark) Color(0xFF0B1F19) else Color(0xFFF2FBF8))
+    }
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = bgColor,
+        border = BorderStroke(1.2.dp, accentColor.copy(alpha = 0.45f))
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                WarningVectorIcon(
+                    type = if (summary.riskLevel == RiskLevel.LOW) WarningIconType.LEAF else WarningIconType.ALERT,
+                    tint = accentColor,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = "Hızlı Özet",
+                    color = accentColor,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleSmall
+                )
+            }
+            SummaryRow("Durum:", summary.riskText, accentColor, p.title)
+            SummaryRow("Kaynak:", summary.sourceText, p.body, p.title)
+            SummaryRow("Dikkat:", summary.cautionGroups, p.body, p.title)
+        }
+    }
+}
+
+@Composable
+private fun SummaryRow(label: String, value: String, labelColor: Color, valueColor: Color) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, color = labelColor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+        Text(value, color = valueColor, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }
 
@@ -279,12 +403,32 @@ fun ECodeRowCard(item: ECodeEntity, onClick: () -> Unit, modifier: Modifier = Mo
 }
 
 @Composable
-fun Info(title: String, body: String) {
+fun Info(title: String, body: String, highlightRisk: Boolean = false) {
     val p = LocalECodePalette.current
+    val isDark = p.card == DarkPalette.card
+    val cleaned = cleanNegativePhrases(body)
+    val hasWarning = highlightRisk && listOf(
+        "kanserojen", "yasak", "hiperaktivite", "aluminyum", "sulfit", "nitrit", "nitrat",
+        "risk", "alerji", "astim", "toksik", "zarar", "uyari", "dikkat", "sinirli"
+    ).any { it in cleaned }
+    val isSafe = highlightRisk && !hasWarning && listOf(
+        "bilinen bir yan etkisi", "yan etkisi yoktur", "guvenli", "sorun bildirilmemis", "riski yoktur", "yoktur"
+    ).any { it in fold(body) }
+
+    val borderColor = when {
+        hasWarning -> if (isDark) Color(0xFFFF5252).copy(alpha = 0.5f) else Color(0xFFD32F2F).copy(alpha = 0.45f)
+        isSafe -> if (isDark) Color(0xFF38E8B0).copy(alpha = 0.45f) else Color(0xFF00694F).copy(alpha = 0.4f)
+        else -> p.border
+    }
+    val titleColor = when {
+        hasWarning -> if (isDark) Color(0xFFFF6B6B) else Color(0xFFC62828)
+        else -> p.accent
+    }
+
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = p.card,
-        border = BorderStroke(1.dp, p.border)) {
+        border = BorderStroke(1.dp, borderColor)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, color = p.accent, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+            Text(title, color = titleColor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
             Text(body, color = p.title, style = MaterialTheme.typography.bodyLarge)
         }
     }
