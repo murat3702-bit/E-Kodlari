@@ -224,7 +224,7 @@ fun FilterSheetButton(
 
     Surface(
         onClick = { showSheet = true },
-        shape = CircleShape,
+        shape = RoundedCornerShape(8.dp),
         color = if (isActive) p.accent.copy(alpha = 0.14f) else p.card,
         border = BorderStroke(1.dp, if (isActive) p.accent else p.border),
         modifier = modifier.height(44.dp)
@@ -232,7 +232,7 @@ fun FilterSheetButton(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -287,7 +287,7 @@ fun FilterSheetButton(
                             onSelect(opt.id)
                             showSheet = false
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(8.dp),
                         color = if (itemSelected) p.accent.copy(alpha = 0.14f) else p.card,
                         border = BorderStroke(1.dp, if (itemSelected) p.accent else p.border),
                         modifier = Modifier.fillMaxWidth()
