@@ -108,7 +108,7 @@ fun App(vm: MainVm) {
                 item {
                     val p = LocalECodePalette.current
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ECodeBadge(selected.kod, badgeColorsFor(selected.kaynak, p))
+                        ECodeBadge(selected.kod, badgeColorsFor(selected.kaynak, p), borderColor = attentionBorder(selected))
                         Text(selected.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall)
                     }
                 }
@@ -133,16 +133,7 @@ fun App(vm: MainVm) {
                         item { Chips(vm.blocks.map { it.id to it.aralik }, block) { block = it } }
                         vm.blocks.find { it.id == block }?.let { item { ECodeHeaderCard(it.title, it.note) } }
                         vm.codes.filter { it.blockId == block }
-                    } else {
-                        val n = codeNorm(query)
-                        val compact = fold(query).filter { it.isLetterOrDigit() }
-                        if (compact.matches(Regex("e?\\d{3,4}[a-z]{0,4}|e\\d{1,4}")))
-                            vm.codes.filter { c -> c.aliases().any { it.startsWith(n) } }
-                        else {
-                            val words = fold(query).split(Regex("\\s+")).filter { it.isNotEmpty() }
-                            vm.codes.filter { c -> words.all { it in c.searchText } }
-                        }
-                    }
+                    } else searchCodes(query, vm.codes, vm.blocks)
                     if (list.isEmpty() && query.isNotBlank()) item { Text("Eşleşen kod yok.") }
                     items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
                 } else {

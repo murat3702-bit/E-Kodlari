@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 data class BadgeColors(val container: Color, val content: Color)
@@ -49,10 +50,20 @@ fun badgeColorsFor(kaynak: String, p: ECodePalette): BadgeColors {
     }
 }
 
+private val AttentionOrange = Color(0xFFFF9F43)
+/* Elle işaretlenen kodlar; yenilerini buraya ekleyin. */
+private val FlaggedCodes = setOf("E555", "E559")
+
+/* İşaretli kodlar ve alüminyum takibi olanlar turuncu çizgi alır. */
+fun attentionBorder(item: ECodeEntity): Color? =
+    AttentionOrange.takeIf { item.kod in FlaggedCodes || "aluminyum" in fold("${item.ad} ${item.uzunVade}") }
+
 @Composable
-fun ECodeBadge(code: String, colors: BadgeColors, modifier: Modifier = Modifier) =
-    Surface(modifier, shape = RoundedCornerShape(8.dp), color = colors.container, contentColor = colors.content) {
-        Text(code, Modifier.padding(horizontal = 10.dp, vertical = 5.dp), maxLines = 1,
+fun ECodeBadge(code: String, colors: BadgeColors, modifier: Modifier = Modifier,
+    borderColor: Color? = null, borderWidth: Dp = 1.dp) =
+    Surface(modifier, shape = RoundedCornerShape(8.dp), color = colors.container, contentColor = colors.content,
+        border = borderColor?.let { BorderStroke(borderWidth, it) }) {
+        Text(code, Modifier.padding(horizontal = 10.dp, vertical = 5.dp), maxLines = 1, softWrap = false,
             fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
     }
 
@@ -74,7 +85,7 @@ fun ECodeRowCard(item: ECodeEntity, onClick: () -> Unit, modifier: Modifier = Mo
     Surface(onClick, modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = p.card,
         border = BorderStroke(1.dp, p.border)) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ECodeBadge(item.kod, badgeColorsFor(item.kaynak, p), Modifier.widthIn(min = 60.dp))
+            ECodeBadge(item.kod, badgeColorsFor(item.kaynak, p), Modifier.widthIn(min = 60.dp), borderColor = attentionBorder(item))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                 Text(item.kaynak, color = p.body, fontWeight = FontWeight.Normal, maxLines = 2,
