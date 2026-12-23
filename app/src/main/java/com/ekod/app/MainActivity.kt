@@ -92,7 +92,7 @@ private const val LEGAL = "Güncel mevzuat ve ADI/TWI değerleri için Türk Gı
 @Composable
 fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) -> Unit) =
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { (id, label) -> FilterChip(id == selected, { pick(id) }, { Text(label) }, shape = CircleShape) }
+        items.forEach { (id, label) -> FilterChip(id == selected, { pick(id) }, { Text(label) }, shape = RoundedCornerShape(8.dp)) }
     }
 
 @Composable
@@ -138,14 +138,14 @@ fun CompactSearchBox(
         modifier = modifier
             .fillMaxWidth()
             .height(42.dp),
-        shape = CircleShape,
+        shape = RoundedCornerShape(8.dp),
         color = p.card,
         border = BorderStroke(1.dp, if (focused) p.accent else p.border)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 16.dp, end = 6.dp),
+                .padding(start = 14.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -512,8 +512,15 @@ fun App(vm: MainVm) {
                         )
                     }
                     item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button({ vm.lookup(barcode) }, enabled = barcode.length >= 8 && !vm.loading) { Text("Sorgula") }
-                        OutlinedButton({ scan = true }) { Text("Kamerayla tara") }
+                        Button(
+                            onClick = { vm.lookup(barcode) },
+                            enabled = barcode.length >= 8 && !vm.loading,
+                            shape = RoundedCornerShape(8.dp)
+                        ) { Text("Sorgula") }
+                        OutlinedButton(
+                            onClick = { scan = true },
+                            shape = RoundedCornerShape(8.dp)
+                        ) { Text("Kamerayla tara") }
                     } }
                     if (vm.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     vm.message?.let { item { Text(it) } }
