@@ -132,7 +132,7 @@ fun App(vm: MainVm) {
                 item {
                     val p = LocalECodePalette.current
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ECodeBadge(selected.kod, badgeColorsFor(selected.kaynak, p), borderColor = attentionBorder(selected))
+                        ECodeBadge(selected.kod, badgeColorsFor(selected, p), borderColor = attentionBorder(selected))
                         Text(selected.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall)
                     }
                 }
