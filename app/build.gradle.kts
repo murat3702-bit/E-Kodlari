@@ -4,7 +4,7 @@ plugins {
 }
 android {
     namespace = "com.ekod.app"; compileSdk = 35
-    defaultConfig { applicationId = "com.ekod.app"; minSdk = 24; targetSdk = 35; versionCode = 25; versionName = "1.03" }
+    defaultConfig { applicationId = "com.ekod.app"; minSdk = 24; targetSdk = 35; versionCode = 25; versionName = "1.04" }
     val ks = System.getenv("KEYSTORE_FILE")
     signingConfigs { if (ks != null) create("release") {
         storeFile = file(ks); storePassword = System.getenv("KEYSTORE_PASSWORD")
