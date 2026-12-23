@@ -18,6 +18,7 @@ data class ECodePalette(
     val card: Color, val header: Color, val border: Color, val accent: Color,
     val title: Color, val body: Color,
     val natural: BadgeColors, val synthetic: BadgeColors, val neutral: BadgeColors,
+    val riskyText: Color
 )
 
 val DarkPalette = ECodePalette(
@@ -26,6 +27,7 @@ val DarkPalette = ECodePalette(
     natural = BadgeColors(Color(0xFF102A24), Color(0xFF5CF2C2)),
     synthetic = BadgeColors(Color(0xFF112238), Color(0xFF8CC4FF)),
     neutral = BadgeColors(Color(0xFF1C2127), Color(0xFFD0D7DF)),
+    riskyText = Color(0xFFFF5252) // Koyu temada parlak kırmızı yazı
 )
 
 val LightPalette = ECodePalette(
@@ -34,23 +36,32 @@ val LightPalette = ECodePalette(
     natural = BadgeColors(Color(0xFFD9F5EA), Color(0xFF005941)),
     synthetic = BadgeColors(Color(0xFFDFEDFF), Color(0xFF0B4A8F)),
     neutral = BadgeColors(Color(0xFFE9EDF1), Color(0xFF33404C)),
+    riskyText = Color(0xFFD32F2F) // Açık temada koyu kırmızı yazı
 )
 
 val LocalECodePalette = staticCompositionLocalOf { DarkPalette }
 
-/* Renk yalnızca kaynak türünü gösterir; risk ya da güvenlik hükmü değildir. */
-fun badgeColorsFor(kaynak: String, p: ECodePalette): BadgeColors {
-    val s = fold(kaynak).replace("dogal benzeri", "").replace("dogal iz", "")
+private val AttentionOrange = Color(0xFFFF9F43)
+private val FlaggedCodes = setOf("E555", "E559")
+
+/* Risk taşıyan veya dikkat gerektiren kodları belirler. */
+fun isRiskyCode(item: ECodeEntity): Boolean =
+    item.kod in FlaggedCodes ||
+    "aluminyum" in fold("${item.ad} ${item.uzunVade}") ||
+    "kanserojen" in fold(item.alerji)
+
+/* Arka plan rengini kaynak türüne göre seçer; riskli kodların yazı rengini kırmızı yapar. */
+fun badgeColorsFor(item: ECodeEntity, p: ECodePalette): BadgeColors {
+    val s = fold(item.kaynak).replace("dogal benzeri", "").replace("dogal iz", "")
     val synthetic = listOf("sentetik", "kimyasal", "petrokimya").any { it in s }
     val natural = listOf("dogal", "fermantasyon", "bitkisel", "mikrobiyal").any { it in s }
-    return when {
+    val base = when {
         synthetic && !natural -> p.synthetic
         natural && !synthetic -> p.natural
         else -> p.neutral
     }
+    return if (isRiskyCode(item)) base.copy(content = p.riskyText) else base
 }
-
-private val AttentionOrange = Color(0xFFFF9F43)
 
 /* Tüm E-kodu rozetleri dış kenarında turuncu çizgi alır. */
 fun attentionBorder(item: ECodeEntity): Color = AttentionOrange
@@ -82,7 +93,7 @@ fun ECodeRowCard(item: ECodeEntity, onClick: () -> Unit, modifier: Modifier = Mo
     Surface(onClick, modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = p.card,
         border = BorderStroke(1.dp, p.border)) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ECodeBadge(item.kod, badgeColorsFor(item.kaynak, p), Modifier.widthIn(min = 60.dp), borderColor = attentionBorder(item))
+            ECodeBadge(item.kod, badgeColorsFor(item, p), Modifier.widthIn(min = 60.dp), borderColor = attentionBorder(item))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                 Text(item.kaynak, color = p.body, fontWeight = FontWeight.Normal, maxLines = 2,
