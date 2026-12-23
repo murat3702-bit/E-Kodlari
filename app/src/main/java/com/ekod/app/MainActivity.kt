@@ -511,17 +511,43 @@ fun App(vm: MainVm) {
                             } else null
                         )
                     }
-                    item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { vm.lookup(barcode) },
-                            enabled = barcode.length >= 8 && !vm.loading,
-                            shape = RoundedCornerShape(8.dp)
-                        ) { Text("Sorgula") }
-                        OutlinedButton(
-                            onClick = { scan = true },
-                            shape = RoundedCornerShape(8.dp)
-                        ) { Text("Kamerayla tara") }
-                    } }
+                    item {
+                        val p = LocalECodePalette.current
+                        val canSearch = barcode.length >= 8 && !vm.loading
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterChip(
+                                selected = canSearch,
+                                onClick = { if (canSearch) vm.lookup(barcode) },
+                                enabled = canSearch,
+                                shape = RoundedCornerShape(8.dp),
+                                label = {
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        Text("Sorgula", fontWeight = FontWeight.SemiBold)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).height(40.dp)
+                            )
+                            FilterChip(
+                                selected = false,
+                                onClick = { scan = true },
+                                shape = RoundedCornerShape(8.dp),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = false,
+                                    borderColor = p.border
+                                ),
+                                label = {
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        Text("Kamerayla tara", fontWeight = FontWeight.SemiBold)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).height(40.dp)
+                            )
+                        }
+                    }
                     if (vm.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     vm.message?.let { item { Text(it) } }
                     item { TextButton({ tab = "kod"; query = ""; focusAsk++ }) { Text("E kodu ile ara") } }
