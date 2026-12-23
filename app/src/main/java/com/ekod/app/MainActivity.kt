@@ -9,10 +9,12 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.Color
@@ -87,6 +89,82 @@ fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) ->
     }
 
 @Composable
+fun FilterDropdown(
+    prefix: String,
+    items: List<Pair<String, String>>,
+    selected: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val p = LocalECodePalette.current
+    var expanded by remember { mutableStateOf(false) }
+    val currentLabel = items.find { it.first == selected }?.second ?: ""
+    val isActive = selected != items.firstOrNull()?.first
+
+    Box(modifier) {
+        Surface(
+            onClick = { expanded = true },
+            shape = CircleShape,
+            color = if (isActive) p.accent.copy(alpha = 0.14f) else p.card,
+            border = BorderStroke(1.dp, if (isActive) p.accent else p.border),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = prefix,
+                        color = p.body,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = currentLabel,
+                        color = if (isActive) p.accent else p.title,
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Text(
+                    text = "▼",
+                    color = if (isActive) p.accent else p.body,
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = RoundedCornerShape(14.dp),
+            containerColor = p.header
+        ) {
+            items.forEach { (id, label) ->
+                val itemSelected = id == selected
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = label,
+                            color = if (itemSelected) p.accent else p.title,
+                            fontWeight = if (itemSelected) FontWeight.Bold else FontWeight.Normal
+                        )
+                    },
+                    onClick = {
+                        onSelect(id)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun App(vm: MainVm) {
     var tab by rememberSaveable { mutableStateOf("kod") }
     var query by rememberSaveable { mutableStateOf("") }
@@ -125,6 +203,18 @@ fun App(vm: MainVm) {
         block = "100_199"
     }
 
+    val filterOptions = listOf(
+        "all" to "Tümü",
+        "risky" to "Sadece Riskliler",
+        "natural" to "Doğal",
+        "synthetic" to "Sentetik",
+        "animal" to "Hayvansal / Hassasiyet"
+    )
+
+    val blockOptions = remember(vm.blocks) {
+        listOf("all_blocks" to "Tüm Aralıklar") + vm.blocks.map { it.id to "${it.aralik} (${it.title})" }
+    }
+
     Scaffold { pad ->
         LazyColumn(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
             contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -158,27 +248,47 @@ fun App(vm: MainVm) {
                         shape = CircleShape,
                         placeholder = { Text("Kod, ad, kaynak veya risk ara", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("Sil") } }) }
+
+                    // İki yatay kaydırma satırı yerine yan yana 2 kompakt açılır menü
                     item {
-                        Chips(
-                            items = listOf(
-                                "all" to "Tümü",
-                                "risky" to "Sadece Riskliler",
-                                "natural" to "Doğal",
-                                "synthetic" to "Sentetik",
-                                "animal" to "Hayvansal / Hassasiyet"
-                            ),
-                            selected = quickFilter,
-                            pick = { quickFilter = it }
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterDropdown(
+                                prefix = "Filtre",
+                                items = filterOptions,
+                                selected = quickFilter,
+                                onSelect = { newFilter ->
+                                    quickFilter = newFilter
+                                    if (newFilter != "all" && block != "all_blocks") {
+                                        block = "all_blocks"
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                            FilterDropdown(
+                                prefix = "Kod Aralığı",
+                                items = blockOptions,
+                                selected = block,
+                                onSelect = { newBlock ->
+                                    block = newBlock
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
-                    val baseList = if (query.isBlank() && quickFilter == "all") {
-                        item { Chips(vm.blocks.map { it.id to it.aralik }, block) { block = it } }
+
+                    if (query.isBlank() && quickFilter == "all" && block != "all_blocks") {
                         vm.blocks.find { it.id == block }?.let { item { ECodeHeaderCard(it.title, it.note) } }
-                        vm.codes.filter { it.blockId == block }
-                    } else if (query.isBlank()) {
+                    }
+
+                    val baseList = if (query.isNotBlank()) {
+                        searchCodes(query, vm.codes, vm.blocks)
+                    } else if (block == "all_blocks") {
                         vm.codes
                     } else {
-                        searchCodes(query, vm.codes, vm.blocks)
+                        vm.codes.filter { it.blockId == block }
                     }
 
                     val list = when (quickFilter) {
@@ -189,7 +299,7 @@ fun App(vm: MainVm) {
                         else -> baseList
                     }
 
-                    if (list.isEmpty() && (query.isNotBlank() || quickFilter != "all")) {
+                    if (list.isEmpty()) {
                         item { Text("Bu filtreye uygun E kodu bulunamadı.") }
                     }
                     items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
