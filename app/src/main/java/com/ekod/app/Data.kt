@@ -46,7 +46,7 @@ private val AllergenTrMap = mapOf(
 
 fun translateAllergens(raw: String): String {
     return raw.split(",", "\n")
-        .map { it.trim().removePrefix("en:").removePrefix("tr:") }
+        .map { it.trim().removePrefix("en:").removePrefix("tr:").removePrefix("fr:") }
         .filter { it.isNotBlank() }
         .map { token ->
             val key = token.lowercase(Locale.ROOT)
@@ -61,7 +61,6 @@ fun translateAllergens(raw: String): String {
 @Entity(tableName = "e_codes")
 data class ECodeEntity(@PrimaryKey val kod: String, val codeNorm: String, val ad: String, val kaynak: String,
     val kisaVade: String, val uzunVade: String, val alerji: String, val blockId: String, val searchText: String) {
-    /* "E160b(i)-(ii)" -> e160b, e160bi, e160bii */
     fun aliases(): List<String> {
         val m = Regex("(.+?)\\(([ivx]+)\\)-\\(([ivx]+)\\)").matchEntire(fold(kod).replace(" ", ""))
             ?: return listOf(codeNorm)
@@ -100,16 +99,24 @@ private data class BlockFile(val not: String, val kodlar: List<Code>)
 private data class Code(val kod: String, val ad: String, val kaynak: String, val kisa_vade: String,
     val uzun_vade: String, val alerji_kanserojenlik: String)
 
-data class OffProduct(val product_name: String?, val product_name_tr: String?, val brands: String?,
-    val allergens: String?, val allergens_from_ingredients: String?, val additives_tags: List<String>?)
+data class OffProduct(
+    val product_name: String?,
+    val product_name_tr: String?,
+    val product_name_en: String?,
+    val generic_name_tr: String?,
+    val generic_name: String?,
+    val brands: String?,
+    val allergens: String?,
+    val allergens_from_ingredients: String?,
+    val additives_tags: List<String>?
+)
 data class OffResponse(val status: Int?, val product: OffProduct?)
 interface OffApi {
-    @GET("api/v2/product/{code}?fields=product_name,product_name_tr,brands,allergens,allergens_from_ingredients,additives_tags")
+    @GET("api/v2/product/{code}?lc=tr&cc=tr&fields=product_name,product_name_tr,product_name_en,generic_name_tr,generic_name,brands,allergens,allergens_from_ingredients,additives_tags")
     suspend fun product(@Path("code") code: String): OffResponse
 }
 
 const val UNVERIFIED = "dogrulanmadi"
-/* Sırasıyla: tam kod, Roma rakamsız kod, ana sayı. Son ikisi yaklaşık ("ana") sayılır. */
 fun match(tag: String, all: List<ECodeEntity>): Pair<String, List<ECodeEntity>> {
     val n = codeNorm(tag.substringAfter(':'))
     all.filter { n in it.aliases() }.let { if (it.isNotEmpty()) return "tam" to it }
@@ -125,9 +132,12 @@ fun match(tag: String, all: List<ECodeEntity>): Pair<String, List<ECodeEntity>> 
 class Repo(private val ctx: Context) {
     private val db = Room.databaseBuilder(ctx, Db::class.java, "ekod.db").build()
     val dao = db.dao()
-    private val api = Retrofit.Builder().baseUrl("https://openfoodfacts.org")
+    private val api = Retrofit.Builder().baseUrl("https://tr.openfoodfacts.org/")
         .client(OkHttpClient.Builder().callTimeout(6, TimeUnit.SECONDS).addInterceptor {
-            it.proceed(it.request().newBuilder().header("User-Agent", "EKodRehberi/1.0 (Android)").build())
+            it.proceed(it.request().newBuilder()
+                .header("User-Agent", "EKodRehberi/1.0 (Android)")
+                .header("Accept-Language", "tr-TR,tr;q=0.9,en;q=0.8")
+                .build())
         }.build())
         .addConverterFactory(GsonConverterFactory.create()).build().create(OffApi::class.java)
 
@@ -152,14 +162,21 @@ class Repo(private val ctx: Context) {
         }
     }
 
-    /* null = bulunamadı; ağ hataları istisna olarak yükselir. */
+    private fun isFrenchOrGarbage(name: String): Boolean {
+        val lower = name.lowercase(Locale.ROOT)
+        return "chewing-gum" in lower || "goût" in lower || "gout " in lower || " sans sucre" in lower
+    }
+
     suspend fun lookup(barcode: String, all: List<ECodeEntity>): BarcodeProductEntity? {
         dao.product(barcode)?.let { cached ->
             val translated = translateAllergens(cached.alerjen)
-            return if (translated != cached.alerjen) {
-                cached.copy(alerjen = translated).also { dao.putProduct(it) }
-            } else {
-                cached
+            val staleLanguage = isFrenchOrGarbage(cached.ad)
+            if (!staleLanguage) {
+                return if (translated != cached.alerjen) {
+                    cached.copy(alerjen = translated).also { dao.putProduct(it) }
+                } else {
+                    cached
+                }
             }
         }
         val r = try { api.product(barcode) } catch (e: HttpException) { if (e.code() == 404) return null else throw e }
@@ -170,7 +187,16 @@ class Repo(private val ctx: Context) {
         }
         val rawAllergens = listOfNotNull(p.allergens, p.allergens_from_ingredients).filter { it.isNotBlank() }.joinToString(",")
         val allergens = translateAllergens(rawAllergens)
-        return BarcodeProductEntity(barcode, p.product_name_tr?.ifBlank { null } ?: p.product_name.orEmpty(),
+
+        val resolvedName = listOfNotNull(
+            p.product_name_tr,
+            p.generic_name_tr,
+            p.product_name,
+            p.product_name_en,
+            p.generic_name
+        ).map { it.trim() }.firstOrNull { it.isNotBlank() }.orEmpty()
+
+        return BarcodeProductEntity(barcode, resolvedName,
             p.brands.orEmpty(), allergens, matches, System.currentTimeMillis()).also { dao.putProduct(it) }
     }
 }
