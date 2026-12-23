@@ -15,6 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
@@ -59,27 +61,22 @@ class MainActivity : ComponentActivity() {
                 val bar = if (dark) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, AColor.TRANSPARENT)
                 enableEdgeToEdge(bar, bar)
             }
-            val colors = when (vm.theme) {
-                "Açık" -> lightColorScheme(primary = Color(0xFF00695C))
-                "Koyu" -> darkColorScheme(primary = Color(0xFF80CBC4))
-                else -> darkColorScheme(primary = Color(0xFF80CBC4), background = Color.Black, surface = Color.Black,
-                    surfaceContainer = Color.Black, surfaceContainerLow = Color.Black, surfaceContainerHighest = Color(0xFF121212))
+            val palette = if (dark) DarkPalette else LightPalette
+            val base = if (dark) darkColorScheme() else lightColorScheme()
+            var colors = base.copy(primary = palette.accent, onPrimary = if (dark) Color(0xFF00251A) else Color.White,
+                secondaryContainer = palette.natural.container, onSecondaryContainer = palette.natural.content,
+                onSurface = palette.title, onSurfaceVariant = palette.body, outlineVariant = palette.border)
+            if (vm.theme == "OLED") colors = colors.copy(background = Color.Black, surface = Color.Black,
+                surfaceContainer = Color.Black, surfaceContainerLow = Color.Black,
+                surfaceContainerHigh = palette.header, surfaceContainerHighest = palette.header)
+            CompositionLocalProvider(LocalECodePalette provides palette) {
+                MaterialTheme(colorScheme = colors) { App(vm) }
             }
-            MaterialTheme(colorScheme = colors) { App(vm) }
         }
     }
 }
 
 private const val LEGAL = "Güncel mevzuat ve ADI/TWI değerleri için Türk Gıda Kodeksi ve EFSA kayıtları esas alınır. Bu uygulama bilgilendirme amaçlıdır, tıbbi tavsiye değildir."
-
-@Composable
-fun Info(title: String, body: String, onClick: (() -> Unit)? = null) {
-    val m = Modifier.fillMaxWidth()
-    val content: @Composable ColumnScope.() -> Unit = {
-        Column(Modifier.padding(14.dp)) { Text(title, style = MaterialTheme.typography.titleMedium); Text(body) }
-    }
-    if (onClick == null) OutlinedCard(m, content = content) else OutlinedCard(onClick, m, content = content)
-}
 
 @Composable
 fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) -> Unit) =
@@ -108,7 +105,13 @@ fun App(vm: MainVm) {
             vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
             if (selected != null) {
                 item { TextButton({ detail = null }) { Text("Geri") } }
-                item { Text("${selected.kod} ${selected.ad}", style = MaterialTheme.typography.headlineSmall) }
+                item {
+                    val p = LocalECodePalette.current
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ECodeBadge(selected.kod, badgeColorsFor(selected.kaynak, p))
+                        Text(selected.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall)
+                    }
+                }
                 item { Info("Kaynak", selected.kaynak) }
                 item { Info("Kısa vade", selected.kisaVade) }
                 item { Info("Uzun vade", selected.uzunVade) }
@@ -124,11 +127,11 @@ fun App(vm: MainVm) {
                 } }
                 if (tab == "kod") {
                     item { OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
-                        label = { Text("Kod, ad, kaynak veya risk ara") },
+                        label = { Text("Kod, ad, kaynak veya risk ara", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("Sil") } }) }
                     val list = if (query.isBlank()) {
                         item { Chips(vm.blocks.map { it.id to it.aralik }, block) { block = it } }
-                        vm.blocks.find { it.id == block }?.let { item { Info(it.title, it.note) } }
+                        vm.blocks.find { it.id == block }?.let { item { ECodeHeaderCard(it.title, it.note) } }
                         vm.codes.filter { it.blockId == block }
                     } else {
                         val n = codeNorm(query)
@@ -141,10 +144,10 @@ fun App(vm: MainVm) {
                         }
                     }
                     if (list.isEmpty() && query.isNotBlank()) item { Text("Eşleşen kod yok.") }
-                    items(list, key = { it.kod }) { Info("${it.kod} ${it.ad}", it.kaynak) { detail = it.kod } }
+                    items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
                 } else {
                     item { OutlinedTextField(barcode, { barcode = it.filter(Char::isDigit).take(14) },
-                        Modifier.fillMaxWidth().focusRequester(focus), label = { Text("Barkod numarası") }, singleLine = true,
+                        Modifier.fillMaxWidth().focusRequester(focus), label = { Text("Barkod numarası", maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)) }
                     item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button({ vm.lookup(barcode) }, enabled = barcode.length >= 8 && !vm.loading) { Text("Sorgula") }
@@ -163,7 +166,7 @@ fun App(vm: MainVm) {
                             if (status == UNVERIFIED) item { Info(label, UNVERIFIED) }
                             else kods.split(";").forEach { k ->
                                 vm.codes.find { it.kod == k }?.let { c ->
-                                    item { Info("${c.kod} ${c.ad}", if (status == "tam") "Etiket: $label" else "Etiket: $label (ana koddan yaklaşık eşleşme)") { detail = k } }
+                                    item { ECodeRowCard(c, onClick = { detail = k }, note = if (status == "tam") "Etiket: $label" else "Etiket: $label (ana koddan yaklaşık eşleşme)") }
                                 }
                             }
                         }
