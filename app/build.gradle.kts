@@ -13,8 +13,16 @@ android {
         applicationId = "com.ekod.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.04"
+        versionCode = 3
+        versionName = "1.02"
+
+        // Sadece Türkçe ve İngilizce dil kaynaklarını dahil et
+        resourceConfigurations += listOf("tr", "en")
+
+        // Sadece gerçek telefon işlemci mimarilerini tut (x86 emülatör dosyalarını çıkar)
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     val ks = System.getenv("KEYSTORE_FILE")
@@ -54,6 +62,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Gereksiz lisans ve meta-data dosyalarını APK'dan temizle
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/*.kotlin_module"
+        }
+    }
 }
 
 dependencies {
@@ -71,5 +87,6 @@ dependencies {
     listOf("camera2", "lifecycle", "view", "mlkit-vision").forEach {
         implementation("androidx.camera:camera-$it:1.4.1")
     }
-    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    // Modeli APK içine gömmek yerine Google Play Services üzerinden kullanır (~4 MB kazanç)
+    implementation("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
 }
