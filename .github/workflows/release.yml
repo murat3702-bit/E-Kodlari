@@ -28,7 +28,7 @@ jobs:
           FILE="app/build.gradle.kts"
 
           CURRENT_CODE=$(grep -E 'versionCode' "$FILE" | grep -oE '[0-9]+' | head -n 1)
-          NEW_CODE=$(( ${CURRENT_CODE:-0} + 1 ))
+          NEW_CODE=$((${CURRENT_CODE:-0} + 1 ))
           sed -i -E "s/(versionCode[[:space:]]*=[[:space:]]*)[0-9]+/\1$NEW_CODE/" "$FILE"
 
           CURRENT_NAME=$(grep -E 'versionName' "$FILE" | grep -oE '[0-9]+\.[0-9]+' | head -n 1)
@@ -51,7 +51,7 @@ jobs:
           git config user.email "action@github.com"
           git add "$FILE"
           if ! git diff --cached --quiet; then
-            git commit -m "chore: sürüm güncellendi v$NEW_NAME (code $NEW_CODE) [skip ci]"
+            git commit -m "chore: sürüm güncellendi v$NEW_NAME (code$NEW_CODE) [skip ci]"
             git pull --rebase origin "${{ github.ref_name }}"
             git push
           fi
@@ -70,19 +70,19 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Keystore
+      - name: Keystore Oluştur
         env:
           KS: ${{ secrets.SIGNING_KEY }}
         run: |
           test -n "$KS"
-          printf '%s' "$KS" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "$KS" \vert{} base64 --decode > "$RUNNER_TEMP/release.jks"
           test -s "$RUNNER_TEMP/release.jks"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Release APK derle
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           gradle :app:assembleRelease --no-daemon
