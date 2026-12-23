@@ -34,6 +34,7 @@
 -keep class com.ekod.app.** { *; }
 -keepclassmembers class * {
     @com.google.gson.annotations.SerializedName <fields>;
+}
 
 # --- Room Database ---
 -keep class * extends androidx.room.RoomDatabase
