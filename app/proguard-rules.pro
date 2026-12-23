@@ -22,16 +22,18 @@
 -dontwarn okhttp3.**
 -dontwarn okio.**
 
-# --- Gson (API modellerinin isimlerinin değişmemesi için) ---
+# --- Gson (Tüm uygulama modellerini ve @SerializedName alanlarını koru) ---
 -keepattributes *Annotation*
 -keep class com.google.gson.** { *; }
 -keep class * implements com.google.gson.TypeAdapter
 -keep class * implements com.google.gson.TypeAdapterFactory
 -keep class * implements com.google.gson.JsonSerializer
 -keep class * implements com.google.gson.JsonDeserializer
-# ÖNEMLİ: API'den gelen veri modellerinizin (DTO) bulunduğu paketi aşağıya ekleyin:
--keep class com.ekod.app.data.model.** { *; }
--keep class com.ekod.app.model.** { *; }
+
+# Uygulamanızdaki tüm veri modellerinin (data class) yapısını korur
+-keep class com.ekod.app.** { *; }
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
 
 # --- Room Database ---
 -keep class * extends androidx.room.RoomDatabase
