@@ -103,9 +103,3 @@ jobs:
           name: apk-v${{ steps.version.outputs.new_name }}
           path: EKodlari-v${{ steps.version.outputs.new_name }}.apk
 
-      - name: Upload ProGuard Mapping File
-        uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: proguard-mapping-v${{ steps.version.outputs.new_name }}
-          path: app/build/outputs/mapping/release/mapping.txt
