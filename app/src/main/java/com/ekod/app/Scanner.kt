@@ -93,7 +93,6 @@ fun Scanner(onCode: (String) -> Unit, onClose: () -> Unit) {
 
         Surface(Modifier.fillMaxSize(), color = Color.Black) {
             Column(Modifier.fillMaxSize()) {
-                // Üst Bölüm: Tam Genişlik Kamera Önizleme + Köşe Çizgileri + Merkez Barkod İkonu + Flaş Butonu
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -104,10 +103,8 @@ fun Scanner(onCode: (String) -> Unit, onClose: () -> Unit) {
                         modifier = Modifier.fillMaxSize()
                     )
 
-                    // 4 Köşeli Yuvarlatılmış Çerçeve ve Ortadaki Barkod Kılavuzu
                     ViewfinderCornersAndGuide(Modifier.fillMaxSize())
 
-                    // Sağ Altta Flaş (El Feneri) Butonu
                     Surface(
                         onClick = { torchOn = !torchOn },
                         shape = CircleShape,
@@ -127,7 +124,6 @@ fun Scanner(onCode: (String) -> Unit, onClose: () -> Unit) {
                     }
                 }
 
-                // Alt Bölüm: Yuvarlatılmış Üst Köşeli Kart (Elle Barkod Girişi + Kapat)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -161,7 +157,7 @@ fun Scanner(onCode: (String) -> Unit, onClose: () -> Unit) {
                             onValueChange = { manualBarcode = it.filter(Char::isDigit).take(14) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = CircleShape,
                             placeholder = { Text("Barkod numarasını girin") },
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Number,
@@ -209,7 +205,6 @@ private fun ViewfinderCornersAndGuide(modifier: Modifier = Modifier) {
         val strokeWidth = 3.dp.toPx()
         val cornerColor = Color.White.copy(alpha = 0.85f)
 
-        // Sol Üst Köşe
         val topLeft = Path().apply {
             moveTo(left, top + cornerRadius + armLen)
             lineTo(left, top + cornerRadius)
@@ -218,7 +213,6 @@ private fun ViewfinderCornersAndGuide(modifier: Modifier = Modifier) {
         }
         drawPath(topLeft, cornerColor, style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
 
-        // Sağ Üst Köşe
         val topRight = Path().apply {
             moveTo(right - cornerRadius - armLen, top)
             lineTo(right - cornerRadius, top)
@@ -227,7 +221,6 @@ private fun ViewfinderCornersAndGuide(modifier: Modifier = Modifier) {
         }
         drawPath(topRight, cornerColor, style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
 
-        // Sol Alt Köşe
         val bottomLeft = Path().apply {
             moveTo(left, bottom - cornerRadius - armLen)
             lineTo(left, bottom - cornerRadius)
@@ -236,7 +229,6 @@ private fun ViewfinderCornersAndGuide(modifier: Modifier = Modifier) {
         }
         drawPath(bottomLeft, cornerColor, style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
 
-        // Sağ Alt Köşe
         val bottomRight = Path().apply {
             moveTo(right - cornerRadius - armLen, bottom)
             lineTo(right - cornerRadius, bottom)
@@ -245,7 +237,6 @@ private fun ViewfinderCornersAndGuide(modifier: Modifier = Modifier) {
         }
         drawPath(bottomRight, cornerColor, style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
 
-        // Merkezdeki Barkod Kılavuz İkonu
         val iconW = 86.dp.toPx()
         val iconH = 54.dp.toPx()
         val cx = size.width / 2f
@@ -258,7 +249,6 @@ private fun ViewfinderCornersAndGuide(modifier: Modifier = Modifier) {
         val iStroke = 2.dp.toPx()
         val guideColor = Color.White.copy(alpha = 0.8f)
 
-        // Merkez mini köşeler
         drawLine(guideColor, Offset(iLeft, iTop), Offset(iLeft + iBracket, iTop), iStroke, StrokeCap.Round)
         drawLine(guideColor, Offset(iLeft, iTop), Offset(iLeft, iTop + iBracket), iStroke, StrokeCap.Round)
 
@@ -271,7 +261,6 @@ private fun ViewfinderCornersAndGuide(modifier: Modifier = Modifier) {
         drawLine(guideColor, Offset(iRight, iBottom), Offset(iRight - iBracket, iBottom), iStroke, StrokeCap.Round)
         drawLine(guideColor, Offset(iRight, iBottom), Offset(iRight, iBottom - iBracket), iStroke, StrokeCap.Round)
 
-        // Dikey barkod çizgileri
         val barTop = iTop + 10.dp.toPx()
         val barBottom = iBottom - 10.dp.toPx()
         val barCount = 13
@@ -283,7 +272,6 @@ private fun ViewfinderCornersAndGuide(modifier: Modifier = Modifier) {
             drawLine(guideColor, Offset(x, barTop), Offset(x, barBottom), w, StrokeCap.Butt)
         }
 
-        // Ortadan geçen yatay tarama çizgisi
         drawLine(
             color = Color.White.copy(alpha = 0.9f),
             start = Offset(iLeft - 6.dp.toPx(), cy),

@@ -8,6 +8,7 @@ import androidx.activity.compose.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -82,7 +83,7 @@ private const val LEGAL = "Güncel mevzuat ve ADI/TWI değerleri için Türk Gı
 @Composable
 fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) -> Unit) =
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { (id, label) -> FilterChip(id == selected, { pick(id) }, { Text(label) }) }
+        items.forEach { (id, label) -> FilterChip(id == selected, { pick(id) }, { Text(label) }, shape = CircleShape) }
     }
 
 @Composable
@@ -147,7 +148,8 @@ fun App(vm: MainVm) {
                 } }
                 if (tab == "kod") {
                     item { OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
-                        label = { Text("Kod, ad, kaynak veya risk ara", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        shape = CircleShape,
+                        placeholder = { Text("Kod, ad, kaynak veya risk ara", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("Sil") } }) }
                     val list = if (query.isBlank()) {
                         item { Chips(vm.blocks.map { it.id to it.aralik }, block) { block = it } }
@@ -158,7 +160,9 @@ fun App(vm: MainVm) {
                     items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
                 } else {
                     item { OutlinedTextField(barcode, { barcode = it.filter(Char::isDigit).take(14) },
-                        Modifier.fillMaxWidth().focusRequester(focus), label = { Text("Barkod numarası", maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,
+                        Modifier.fillMaxWidth().focusRequester(focus),
+                        shape = CircleShape,
+                        placeholder = { Text("Barkod numarası", maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)) }
                     item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button({ vm.lookup(barcode) }, enabled = barcode.length >= 8 && !vm.loading) { Text("Sorgula") }
