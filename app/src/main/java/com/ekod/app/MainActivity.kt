@@ -137,7 +137,7 @@ fun CompactSearchBox(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp),
+            .height(42.dp),
         shape = CircleShape,
         color = p.card,
         border = BorderStroke(1.dp, if (focused) p.accent else p.border)
@@ -181,7 +181,7 @@ fun CompactSearchBox(
                     onClick = { onValueChange("") },
                     shape = CircleShape,
                     color = p.body.copy(alpha = 0.14f),
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(22.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text("✕", color = p.body, style = MaterialTheme.typography.labelSmall)
@@ -192,7 +192,7 @@ fun CompactSearchBox(
             IconButton(
                 onClick = { onSearchClick?.invoke() },
                 enabled = onSearchClick != null,
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(32.dp)
             ) {
                 SearchMagnifierIcon(tint = if (onSearchClick != null) p.accent else p.body)
             }
@@ -200,77 +200,129 @@ fun CompactSearchBox(
     }
 }
 
+data class SelectorOption(
+    val id: String,
+    val buttonLabel: String,
+    val title: String,
+    val subtitle: String? = null
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilterDropdown(
+fun FilterSheetButton(
     prefix: String,
-    items: List<Pair<String, String>>,
-    selected: String,
+    sheetTitle: String,
+    options: List<SelectorOption>,
+    selectedId: String,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val p = LocalECodePalette.current
-    var expanded by remember { mutableStateOf(false) }
-    val currentLabel = items.find { it.first == selected }?.second ?: ""
-    val isActive = selected != items.firstOrNull()?.first
+    var showSheet by remember { mutableStateOf(false) }
+    val current = options.find { it.id == selectedId } ?: options.firstOrNull()
+    val isActive = selectedId != options.firstOrNull()?.id
 
-    Box(modifier) {
-        Surface(
-            onClick = { expanded = true },
-            shape = CircleShape,
-            color = if (isActive) p.accent.copy(alpha = 0.14f) else p.card,
-            border = BorderStroke(1.dp, if (isActive) p.accent else p.border),
-            modifier = Modifier.fillMaxWidth()
+    Surface(
+        onClick = { showSheet = true },
+        shape = CircleShape,
+        color = if (isActive) p.accent.copy(alpha = 0.14f) else p.card,
+        border = BorderStroke(1.dp, if (isActive) p.accent else p.border),
+        modifier = modifier.height(44.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = prefix,
-                        color = p.body,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = currentLabel,
-                        color = if (isActive) p.accent else p.title,
-                        fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = "▼",
-                    color = if (isActive) p.accent else p.body,
-                    style = MaterialTheme.typography.labelSmall
+                    text = prefix,
+                    color = p.body,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1
+                )
+                Text(
+                    text = current?.buttonLabel ?: "",
+                    color = if (isActive) p.accent else p.title,
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+            Text(
+                text = "▾",
+                color = if (isActive) p.accent else p.body,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
+    }
 
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            shape = RoundedCornerShape(14.dp),
-            containerColor = p.header
+    if (showSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSheet = false },
+            containerColor = p.header,
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
         ) {
-            items.forEach { (id, label) ->
-                val itemSelected = id == selected
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = label,
-                            color = if (itemSelected) p.accent else p.title,
-                            fontWeight = if (itemSelected) FontWeight.Bold else FontWeight.Normal
-                        )
-                    },
-                    onClick = {
-                        onSelect(id)
-                        expanded = false
-                    }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = sheetTitle,
+                    color = p.title,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                 )
+                options.forEach { opt ->
+                    val itemSelected = opt.id == selectedId
+                    Surface(
+                        onClick = {
+                            onSelect(opt.id)
+                            showSheet = false
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (itemSelected) p.accent.copy(alpha = 0.14f) else p.card,
+                        border = BorderStroke(1.dp, if (itemSelected) p.accent else p.border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = opt.title,
+                                    color = if (itemSelected) p.accent else p.title,
+                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                opt.subtitle?.let { sub ->
+                                    Text(
+                                        text = sub,
+                                        color = p.body,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            }
+                            if (itemSelected) {
+                                Text(
+                                    text = "✓",
+                                    color = p.accent,
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -316,15 +368,24 @@ fun App(vm: MainVm) {
     }
 
     val filterOptions = listOf(
-        "all" to "Tümü",
-        "risky" to "Sadece Riskliler",
-        "natural" to "Doğal",
-        "synthetic" to "Sentetik",
-        "animal" to "Hayvansal / Hassasiyet"
+        SelectorOption("all", "Tümü", "Tümü", "Tüm katkı maddelerini göster"),
+        SelectorOption("risky", "Sadece Riskliler", "Sadece Riskliler", "Yüksek risk, yasaklı veya uyarı içerenler"),
+        SelectorOption("natural", "Doğal", "Doğal Kaynaklı", "Bitkisel veya fermantasyon kaynaklı"),
+        SelectorOption("synthetic", "Sentetik", "Sentetik / Kimyasal", "Yapay ve kimyasal üretim"),
+        SelectorOption("animal", "Hayvansal", "Hayvansal / Hassasiyet", "Helal ve vegan hassasiyeti olanlar")
     )
 
     val blockOptions = remember(vm.blocks) {
-        listOf("all_blocks" to "Tüm Aralıklar") + vm.blocks.map { it.id to "${it.aralik} (${it.title})" }
+        listOf(
+            SelectorOption("all_blocks", "Tüm Aralıklar", "Tüm Aralıklar", "E100 – E1599 arası tüm kodlar")
+        ) + vm.blocks.map {
+            SelectorOption(
+                id = it.id,
+                buttonLabel = it.aralik,
+                title = it.aralik,
+                subtitle = it.title
+            )
+        }
     }
 
     Scaffold { pad ->
@@ -379,10 +440,11 @@ fun App(vm: MainVm) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            FilterDropdown(
+                            FilterSheetButton(
                                 prefix = "Filtre",
-                                items = filterOptions,
-                                selected = quickFilter,
+                                sheetTitle = "Filtre Seçin",
+                                options = filterOptions,
+                                selectedId = quickFilter,
                                 onSelect = { newFilter ->
                                     quickFilter = newFilter
                                     if (newFilter != "all" && block != "all_blocks") {
@@ -391,10 +453,11 @@ fun App(vm: MainVm) {
                                 },
                                 modifier = Modifier.weight(1f)
                             )
-                            FilterDropdown(
+                            FilterSheetButton(
                                 prefix = "Kod Aralığı",
-                                items = blockOptions,
-                                selected = block,
+                                sheetTitle = "Kod Aralığı Seçin",
+                                options = blockOptions,
+                                selectedId = block,
                                 onSelect = { newBlock ->
                                     block = newBlock
                                 },
