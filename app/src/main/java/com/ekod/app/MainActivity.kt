@@ -1,0 +1,184 @@
+package com.ekod.app
+
+import android.app.Application
+import android.graphics.Color as AColor
+import android.os.Bundle
+import androidx.activity.*
+import androidx.activity.compose.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.*
+
+class MainVm(app: Application) : AndroidViewModel(app) {
+    private val repo = Repo(app)
+    private val prefs = app.getSharedPreferences("ui", 0)
+    var theme by mutableStateOf(prefs.getString("theme", "Açık")!!); private set
+    var codes by mutableStateOf(emptyList<ECodeEntity>()); private set
+    var blocks by mutableStateOf(emptyList<BlockEntity>()); private set
+    var product by mutableStateOf<BarcodeProductEntity?>(null); private set
+    var message by mutableStateOf<String?>(null); private set
+    var loading by mutableStateOf(false); private set
+    var error by mutableStateOf<String?>(null); private set
+    private var job: Job? = null
+    init { viewModelScope.launch {
+        try { repo.importIfNeeded(); codes = repo.dao.codes().sortedWith(compareBy({ it.number }, { it.codeNorm })); blocks = repo.dao.blocks() }
+        catch (e: Exception) { error = "Veri yüklenemedi: ${e.message}" }
+    } }
+    fun pickTheme(t: String) { theme = t; prefs.edit().putString("theme", t).apply() }
+    fun lookup(b: String) {
+        job?.cancel(); product = null; message = null
+        job = viewModelScope.launch {
+            loading = true
+            try { product = repo.lookup(b, codes); if (product == null) message = "Bu barkod bulunamadı." }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { message = "Sorgu yapılamadı. Bağlantınızı kontrol edin." }
+            loading = false
+        }
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            val vm: MainVm = viewModel()
+            val dark = vm.theme != "Açık"
+            LaunchedEffect(dark) {
+                val bar = if (dark) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, AColor.TRANSPARENT)
+                enableEdgeToEdge(bar, bar)
+            }
+            val colors = when (vm.theme) {
+                "Açık" -> lightColorScheme(primary = Color(0xFF00695C))
+                "Koyu" -> darkColorScheme(primary = Color(0xFF80CBC4))
+                else -> darkColorScheme(primary = Color(0xFF80CBC4), background = Color.Black, surface = Color.Black,
+                    surfaceContainer = Color.Black, surfaceContainerLow = Color.Black, surfaceContainerHighest = Color(0xFF121212))
+            }
+            MaterialTheme(colorScheme = colors) { App(vm) }
+        }
+    }
+}
+
+private const val LEGAL = "Güncel mevzuat ve ADI/TWI değerleri için Türk Gıda Kodeksi ve EFSA kayıtları esas alınır. Bu uygulama bilgilendirme amaçlıdır, tıbbi tavsiye değildir."
+
+@Composable
+fun Info(title: String, body: String, onClick: (() -> Unit)? = null) {
+    val m = Modifier.fillMaxWidth()
+    val content: @Composable ColumnScope.() -> Unit = {
+        Column(Modifier.padding(14.dp)) { Text(title, style = MaterialTheme.typography.titleMedium); Text(body) }
+    }
+    if (onClick == null) OutlinedCard(m, content = content) else OutlinedCard(onClick, m, content = content)
+}
+
+@Composable
+fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) -> Unit) =
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.forEach { (id, label) -> FilterChip(id == selected, { pick(id) }, { Text(label) }) }
+    }
+
+@Composable
+fun App(vm: MainVm) {
+    var tab by rememberSaveable { mutableStateOf("kod") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var block by rememberSaveable { mutableStateOf("100_199") }
+    var detail by rememberSaveable { mutableStateOf<String?>(null) }
+    var settings by remember { mutableStateOf(false) }
+    var barcode by rememberSaveable { mutableStateOf("") }
+    var scan by rememberSaveable { mutableStateOf(false) }
+    var focusAsk by remember { mutableIntStateOf(0) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(focusAsk) { if (focusAsk > 0) { delay(200); focus.requestFocus() } }
+    val selected = vm.codes.find { it.kod == detail }
+    BackHandler(selected != null) { detail = null }
+
+    Scaffold { pad ->
+        LazyColumn(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
+            contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
+            if (selected != null) {
+                item { TextButton({ detail = null }) { Text("Geri") } }
+                item { Text("${selected.kod} ${selected.ad}", style = MaterialTheme.typography.headlineSmall) }
+                item { Info("Kaynak", selected.kaynak) }
+                item { Info("Kısa vade", selected.kisaVade) }
+                item { Info("Uzun vade", selected.uzunVade) }
+                item { Info("Alerji ve kanserojenlik", selected.alerji) }
+                if (tab == "barkod") vm.product?.takeIf { it.alerjen.isNotBlank() }?.let {
+                    item { Info("Ürün alerjen uyarısı", it.alerjen) }
+                }
+                item { Text(LEGAL, style = MaterialTheme.typography.bodySmall) }
+            } else {
+                item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) { Chips(listOf("kod" to "E kodları", "barkod" to "Barkod"), tab) { tab = it } }
+                    TextButton({ settings = true }) { Text("Ayarlar") }
+                } }
+                if (tab == "kod") {
+                    item { OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
+                        label = { Text("Kod, ad, kaynak veya risk ara") },
+                        trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("Sil") } }) }
+                    val list = if (query.isBlank()) {
+                        item { Chips(vm.blocks.map { it.id to it.aralik }, block) { block = it } }
+                        vm.blocks.find { it.id == block }?.let { item { Info(it.title, it.note) } }
+                        vm.codes.filter { it.blockId == block }
+                    } else {
+                        val n = codeNorm(query)
+                        val compact = fold(query).filter { it.isLetterOrDigit() }
+                        if (compact.matches(Regex("e?\\d{3,4}[a-z]{0,4}|e\\d{1,4}")))
+                            vm.codes.filter { c -> c.aliases().any { it.startsWith(n) } }
+                        else {
+                            val words = fold(query).split(Regex("\\s+")).filter { it.isNotEmpty() }
+                            vm.codes.filter { c -> words.all { it in c.searchText } }
+                        }
+                    }
+                    if (list.isEmpty() && query.isNotBlank()) item { Text("Eşleşen kod yok.") }
+                    items(list, key = { it.kod }) { Info("${it.kod} ${it.ad}", it.kaynak) { detail = it.kod } }
+                } else {
+                    item { OutlinedTextField(barcode, { barcode = it.filter(Char::isDigit).take(14) },
+                        Modifier.fillMaxWidth().focusRequester(focus), label = { Text("Barkod numarası") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)) }
+                    item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button({ vm.lookup(barcode) }, enabled = barcode.length >= 8 && !vm.loading) { Text("Sorgula") }
+                        OutlinedButton({ scan = true }) { Text("Kamerayla tara") }
+                    } }
+                    if (vm.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                    vm.message?.let { item { Text(it) } }
+                    item { TextButton({ tab = "kod"; query = ""; focusAsk++ }) { Text("E kodu ile ara") } }
+                    vm.product?.let { p ->
+                        item { Info(p.ad.ifBlank { "Adsız ürün" }, "${p.marka}\nBarkod: ${p.barkod}") }
+                        item { Info("Ürün alerjen uyarısı", p.alerjen.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." }) }
+                        if (p.eslesme.isBlank()) item { Text("Kayıtta katkı etiketi yok. Bu, üründe katkı olmadığı anlamına gelmez.") }
+                        p.eslesme.lines().filter { it.isNotBlank() }.forEach { line ->
+                            val (tag, status, kods) = line.split("|")
+                            val label = tag.substringAfter(':').uppercase(java.util.Locale.ROOT)
+                            if (status == UNVERIFIED) item { Info(label, UNVERIFIED) }
+                            else kods.split(";").forEach { k ->
+                                vm.codes.find { it.kod == k }?.let { c ->
+                                    item { Info("${c.kod} ${c.ad}", if (status == "tam") "Etiket: $label" else "Etiket: $label (ana koddan yaklaşık eşleşme)") { detail = k } }
+                                }
+                            }
+                        }
+                        item { Text("Ürün verisi: Open Food Facts (ODbL)", style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
+            }
+        }
+    }
+    if (scan) Scanner(
+        onCode = { scan = false; barcode = it; vm.lookup(it) },
+        onClose = { scan = false; focusAsk++ })
+    if (settings) AlertDialog({ settings = false }, confirmButton = { TextButton({ settings = false }) { Text("Kapat") } },
+        title = { Text("Ayarlar") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Chips(listOf("Açık", "Koyu", "OLED").map { it to it }, vm.theme) { vm.pickTheme(it) }
+            Text(LEGAL)
+        } })
+}

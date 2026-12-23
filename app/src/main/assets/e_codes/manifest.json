@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "locale": "tr-TR",
+  "blocks": [
+    { "id": "100_199", "file": "e_100_199.json", "range": "E100-E199", "title": "Renklendiriciler" },
+    { "id": "200_299", "file": "e_200_299.json", "range": "E200-E299", "title": "Koruyucular" },
+    { "id": "300_399", "file": "e_300_399.json", "range": "E300-E399", "title": "Antioksidanlar ve Asitlik Düzenleyiciler" },
+    { "id": "400_499", "file": "e_400_499.json", "range": "E400-E499", "title": "Kıvam Artırıcı, Stabilizör ve Emülgatörler" },
+    { "id": "500_699", "file": "e_500_699.json", "range": "E500-E699", "title": "Asitlik, Topaklanma Önleyici ve Aroma Artırıcılar" },
+    { "id": "900_1599", "file": "e_900_1599.json", "range": "E900-E1599", "title": "Tatlandırıcılar, Gazlar, Enzimler ve Nişastalar" }
+  ]
+}

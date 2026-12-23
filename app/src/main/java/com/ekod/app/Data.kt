@@ -1,0 +1,132 @@
+package com.ekod.app
+
+import android.content.Context
+import androidx.room.*
+import com.google.gson.Gson
+import okhttp3.OkHttpClient
+import retrofit2.HttpException
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Path
+import java.text.Normalizer
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+
+fun fold(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC).lowercase(Locale("tr", "TR")).map {
+    when (it) { 'ı' -> 'i'; 'ş' -> 's'; 'ğ' -> 'g'; 'ü' -> 'u'; 'ö' -> 'o'; 'ç' -> 'c'; 'â' -> 'a'; 'î' -> 'i'; 'û' -> 'u'; else -> it }
+}.joinToString("")
+
+fun codeNorm(s: String): String {
+    val c = fold(s).filter { it in 'a'..'z' || it in '0'..'9' }
+    return if (c.firstOrNull()?.isDigit() == true) "e$c" else c
+}
+
+@Entity(tableName = "e_codes")
+data class ECodeEntity(@PrimaryKey val kod: String, val codeNorm: String, val ad: String, val kaynak: String,
+    val kisaVade: String, val uzunVade: String, val alerji: String, val blockId: String, val searchText: String) {
+    /* "E160b(i)-(ii)" -> e160b, e160bi, e160bii */
+    fun aliases(): List<String> {
+        val m = Regex("(.+?)\\(([ivx]+)\\)-\\(([ivx]+)\\)").matchEntire(fold(kod).replace(" ", ""))
+            ?: return listOf(codeNorm)
+        val (base, a, b) = m.destructured
+        return listOf(codeNorm, codeNorm(base), codeNorm(base + a), codeNorm(base + b))
+    }
+    val number get() = Regex("\\d+").find(kod)?.value?.toInt() ?: 0
+}
+@Entity(tableName = "barcode_products")
+data class BarcodeProductEntity(@PrimaryKey val barkod: String, val ad: String, val marka: String,
+    val alerjen: String, val eslesme: String, val cekilme: Long)
+@Entity(tableName = "blocks")
+data class BlockEntity(@PrimaryKey val id: String, val title: String, val aralik: String, val note: String, val sira: Int)
+@Entity(tableName = "meta")
+data class Meta(@PrimaryKey val id: Int, val version: Int)
+
+@Dao interface EDao {
+    @Query("SELECT * FROM e_codes") suspend fun codes(): List<ECodeEntity>
+    @Query("SELECT * FROM blocks ORDER BY sira") suspend fun blocks(): List<BlockEntity>
+    @Query("SELECT version FROM meta WHERE id=0") suspend fun version(): Int?
+    @Query("SELECT * FROM barcode_products WHERE barkod=:b") suspend fun product(b: String): BarcodeProductEntity?
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putCodes(x: List<ECodeEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putBlocks(x: List<BlockEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putMeta(x: Meta)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putProduct(x: BarcodeProductEntity)
+    @Query("DELETE FROM e_codes") suspend fun clearCodes()
+    @Query("DELETE FROM blocks") suspend fun clearBlocks()
+    @Query("DELETE FROM barcode_products") suspend fun clearProducts()
+}
+@Database(entities = [ECodeEntity::class, BarcodeProductEntity::class, BlockEntity::class, Meta::class], version = 1, exportSchema = false)
+abstract class Db : RoomDatabase() { abstract fun dao(): EDao }
+
+private data class Manifest(val schema_version: Int, val blocks: List<ManifestBlock>)
+private data class ManifestBlock(val id: String, val file: String, val range: String, val title: String)
+private data class BlockFile(val not: String, val kodlar: List<Code>)
+private data class Code(val kod: String, val ad: String, val kaynak: String, val kisa_vade: String,
+    val uzun_vade: String, val alerji_kanserojenlik: String)
+
+data class OffProduct(val product_name: String?, val product_name_tr: String?, val brands: String?,
+    val allergens: String?, val allergens_from_ingredients: String?, val additives_tags: List<String>?)
+data class OffResponse(val status: Int?, val product: OffProduct?)
+interface OffApi {
+    @GET("api/v2/product/{code}?fields=product_name,product_name_tr,brands,allergens,allergens_from_ingredients,additives_tags")
+    suspend fun product(@Path("code") code: String): OffResponse
+}
+
+const val UNVERIFIED = "dogrulanmadi"
+/* Sırasıyla: tam kod, Roma rakamsız kod, ana sayı. Son ikisi yaklaşık ("ana") sayılır. */
+fun match(tag: String, all: List<ECodeEntity>): Pair<String, List<ECodeEntity>> {
+    val n = codeNorm(tag.substringAfter(':'))
+    all.filter { n in it.aliases() }.let { if (it.isNotEmpty()) return "tam" to it }
+    val base = Regex("(e\\d{3,4}[a-hj-uwyz]?)[ivx]+").matchEntire(n)?.groupValues?.get(1) ?: n
+    var hit = all.filter { base in it.aliases() }
+    if (hit.isEmpty()) {
+        val main = Regex("e\\d+").find(n)?.value
+        hit = all.filter { Regex("e\\d+").find(it.codeNorm)?.value == main }
+    }
+    return (if (hit.isEmpty()) UNVERIFIED else "ana") to hit
+}
+
+class Repo(private val ctx: Context) {
+    private val db = Room.databaseBuilder(ctx, Db::class.java, "ekod.db").build()
+    val dao = db.dao()
+    private val api = Retrofit.Builder().baseUrl("https://world.openfoodfacts.org/")
+        .client(OkHttpClient.Builder().callTimeout(6, TimeUnit.SECONDS).addInterceptor {
+            it.proceed(it.request().newBuilder().header("User-Agent", "EKodRehberi/1.0 (Android)").build())
+        }.build())
+        .addConverterFactory(GsonConverterFactory.create()).build().create(OffApi::class.java)
+
+    private inline fun <reified T> asset(name: String): T =
+        ctx.assets.open("e_codes/$name").reader(Charsets.UTF_8).use { Gson().fromJson(it, T::class.java) }
+
+    suspend fun importIfNeeded() {
+        val m = asset<Manifest>("manifest.json")
+        if (dao.version() == m.schema_version) return
+        val blocks = mutableListOf<BlockEntity>()
+        val codes = m.blocks.flatMapIndexed { i, b ->
+            val f = asset<BlockFile>(b.file)
+            blocks += BlockEntity(b.id, b.title, b.range, f.not, i)
+            f.kodlar.map {
+                ECodeEntity(it.kod, codeNorm(it.kod), it.ad, it.kaynak, it.kisa_vade, it.uzun_vade, it.alerji_kanserojenlik, b.id,
+                    fold("${it.kod} ${it.ad} ${it.kaynak} ${it.kisa_vade} ${it.uzun_vade} ${it.alerji_kanserojenlik}"))
+            }
+        }
+        db.withTransaction {
+            dao.clearCodes(); dao.clearBlocks(); dao.clearProducts()
+            dao.putBlocks(blocks); dao.putCodes(codes); dao.putMeta(Meta(0, m.schema_version))
+        }
+    }
+
+    /* null = bulunamadı; ağ hataları istisna olarak yükselir. */
+    suspend fun lookup(barcode: String, all: List<ECodeEntity>): BarcodeProductEntity? {
+        dao.product(barcode)?.let { return it }
+        val r = try { api.product(barcode) } catch (e: HttpException) { if (e.code() == 404) return null else throw e }
+        val p = r.product?.takeIf { r.status != 0 } ?: return null
+        val matches = p.additives_tags.orEmpty().joinToString("\n") { tag ->
+            val (status, hit) = match(tag, all)
+            "$tag|$status|${hit.joinToString(";") { it.kod }}"
+        }
+        val allergens = listOfNotNull(p.allergens, p.allergens_from_ingredients).filter { it.isNotBlank() }.joinToString("\n")
+        return BarcodeProductEntity(barcode, p.product_name_tr?.ifBlank { null } ?: p.product_name.orEmpty(),
+            p.brands.orEmpty(), allergens, matches, System.currentTimeMillis()).also { dao.putProduct(it) }
+    }
+}
