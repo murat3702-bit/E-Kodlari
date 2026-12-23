@@ -13,8 +13,8 @@ android {
         applicationId = "com.ekod.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.07"
+        versionCode = 9
+        versionName = "1.08"
 
         // Sadece Türkçe ve İngilizce dil kaynaklarını dahil et
         resourceConfigurations += listOf("tr", "en")
