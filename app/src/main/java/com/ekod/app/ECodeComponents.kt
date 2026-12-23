@@ -27,7 +27,7 @@ val DarkPalette = ECodePalette(
     natural = BadgeColors(Color(0xFF102A24), Color(0xFF5CF2C2)),
     synthetic = BadgeColors(Color(0xFF112238), Color(0xFF8CC4FF)),
     neutral = BadgeColors(Color(0xFF1C2127), Color(0xFFD0D7DF)),
-    riskyText = Color(0xFFFF5252) // Koyu temada parlak kırmızı yazı
+    riskyText = Color(0xFFFF5252)
 )
 
 val LightPalette = ECodePalette(
@@ -36,7 +36,7 @@ val LightPalette = ECodePalette(
     natural = BadgeColors(Color(0xFFD9F5EA), Color(0xFF005941)),
     synthetic = BadgeColors(Color(0xFFDFEDFF), Color(0xFF0B4A8F)),
     neutral = BadgeColors(Color(0xFFE9EDF1), Color(0xFF33404C)),
-    riskyText = Color(0xFFD32F2F) // Açık temada koyu kırmızı yazı
+    riskyText = Color(0xFFD32F2F)
 )
 
 val LocalECodePalette = staticCompositionLocalOf { DarkPalette }
@@ -44,13 +44,11 @@ val LocalECodePalette = staticCompositionLocalOf { DarkPalette }
 private val AttentionOrange = Color(0xFFFF9F43)
 private val FlaggedCodes = setOf("E555", "E559")
 
-/* Risk taşıyan veya dikkat gerektiren kodları belirler. */
 fun isRiskyCode(item: ECodeEntity): Boolean =
     item.kod in FlaggedCodes ||
     "aluminyum" in fold("${item.ad} ${item.uzunVade}") ||
     "kanserojen" in fold(item.alerji)
 
-/* Arka plan rengini kaynak türüne göre seçer; riskli kodların yazı rengini kırmızı yapar. */
 fun badgeColorsFor(item: ECodeEntity, p: ECodePalette): BadgeColors {
     val s = fold(item.kaynak).replace("dogal benzeri", "").replace("dogal iz", "")
     val synthetic = listOf("sentetik", "kimyasal", "petrokimya").any { it in s }
@@ -63,7 +61,6 @@ fun badgeColorsFor(item: ECodeEntity, p: ECodePalette): BadgeColors {
     return if (isRiskyCode(item)) base.copy(content = p.riskyText) else base
 }
 
-/* Tüm E-kodu rozetleri dış kenarında turuncu çizgi alır. */
 fun attentionBorder(item: ECodeEntity): Color = AttentionOrange
 
 @Composable
@@ -104,7 +101,6 @@ fun ECodeRowCard(item: ECodeEntity, onClick: () -> Unit, modifier: Modifier = Mo
     }
 }
 
-/* Detay ve ürün ekranındaki genel bilgi kartı. */
 @Composable
 fun Info(title: String, body: String) {
     val p = LocalECodePalette.current
