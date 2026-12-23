@@ -41,13 +41,27 @@ val LightPalette = ECodePalette(
 
 val LocalECodePalette = staticCompositionLocalOf { DarkPalette }
 
-private val AttentionOrange = Color(0xFFFF9F43)
 private val FlaggedCodes = setOf("E555", "E559")
 
-fun isRiskyCode(item: ECodeEntity): Boolean =
-    item.kod in FlaggedCodes ||
-    "aluminyum" in fold("${item.ad} ${item.uzunVade}") ||
-    "kanserojen" in fold(item.alerji)
+fun isRiskyCode(item: ECodeEntity): Boolean {
+    val cleanAlerji = fold(item.alerji)
+        .replace("kanserojen degil", "")
+        .replace("kanserojenlik yok", "")
+        .replace("kanserojen etki beklenmez", "")
+        .replace("kanserojen riski yok", "")
+    val allText = fold("${item.ad} ${item.kisaVade} ${item.uzunVade}") + " " + cleanAlerji
+
+    val riskKeywords = listOf(
+        "kanserojen",
+        "yuksek risk",
+        "yasakli",
+        "yasaklanmis",
+        "hiperaktivite",
+        "aluminyum"
+    )
+
+    return item.kod in FlaggedCodes || riskKeywords.any { it in allText }
+}
 
 fun badgeColorsFor(item: ECodeEntity, p: ECodePalette): BadgeColors {
     val s = fold(item.kaynak).replace("dogal benzeri", "").replace("dogal iz", "")
@@ -61,11 +75,11 @@ fun badgeColorsFor(item: ECodeEntity, p: ECodePalette): BadgeColors {
     return if (isRiskyCode(item)) base.copy(content = p.riskyText) else base
 }
 
-fun attentionBorder(item: ECodeEntity): Color = AttentionOrange
+fun attentionBorder(item: ECodeEntity): Color? = null
 
 @Composable
 fun ECodeBadge(code: String, colors: BadgeColors, modifier: Modifier = Modifier,
-    borderColor: Color? = AttentionOrange, borderWidth: Dp = 1.dp) =
+    borderColor: Color? = null, borderWidth: Dp = 1.dp) =
     Surface(modifier, shape = RoundedCornerShape(8.dp), color = colors.container, contentColor = colors.content,
         border = borderColor?.let { BorderStroke(borderWidth, it) }) {
         Text(code, Modifier.padding(horizontal = 10.dp, vertical = 5.dp), maxLines = 1, softWrap = false,
