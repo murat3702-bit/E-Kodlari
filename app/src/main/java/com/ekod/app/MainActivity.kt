@@ -391,7 +391,11 @@ fun App(vm: MainVm) {
     }
 
     Scaffold { pad ->
-        LazyColumn(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
+        // Liste konumu korunur; her detay sayfası en üstten başlar.
+        val listState = rememberLazyListState()
+        val detailState = rememberSaveable(detail, saver = LazyListState.Saver) { LazyListState() }
+        LazyColumn(state = if (selected != null) detailState else listState,
+            modifier = Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
             contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
             if (selected != null) {
