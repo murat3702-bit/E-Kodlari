@@ -393,6 +393,8 @@ fun ECodeRowCard(item: ECodeEntity, onClick: () -> Unit, modifier: Modifier = Mo
             ECodeBadge(item.kod, badgeColorsFor(item, p), Modifier.widthIn(min = 60.dp), borderColor = attentionBorder(item))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(item.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
+                if (item.islev.isNotBlank()) Text(item.islev, color = p.accent, style = MaterialTheme.typography.labelLarge)
+                if (item.mevzuat.isNotBlank()) Text("Yasak / kısıt bilgisi var", color = Color(0xFFE07A1F), style = MaterialTheme.typography.labelMedium)
                 Text(item.kaynak, color = p.body, fontWeight = FontWeight.Normal, maxLines = 2,
                     overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
                 WarningTagsRow(item)

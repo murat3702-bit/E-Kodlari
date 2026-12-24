@@ -25,9 +25,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -46,36 +46,21 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     var loading by mutableStateOf(false); private set
     var error by mutableStateOf<String?>(null); private set
     private var job: Job? = null
-
-    init {
-        viewModelScope.launch {
-            try {
-                repo.importIfNeeded()
-                codes = repo.dao.codes().sortedWith(compareBy({ it.number }, { it.codeNorm }))
-                blocks = repo.dao.blocks()
-            } catch (e: Exception) {
-                error = "Veri yüklenemedi: ${e.message}"
-            }
-        }
-    }
-
+    init { viewModelScope.launch {
+        try { repo.importIfNeeded(); codes = repo.dao.codes().sortedWith(compareBy({ it.number }, { it.codeNorm })); blocks = repo.dao.blocks() }
+        catch (e: Exception) { error = "Veri yüklenemedi: ${e.message}" }
+    } }
     fun pickTheme(t: String) { theme = t; prefs.edit().putString("theme", t).apply() }
     fun pickFilter(f: String) { savedFilter = f; prefs.edit().putString("quick_filter", f).apply() }
     fun pickBlock(b: String) { savedBlock = b; prefs.edit().putString("block_id", b).apply() }
     fun clearBarcodeResult() { job?.cancel(); product = null; message = null; loading = false }
-
     fun lookup(b: String) {
         job?.cancel(); product = null; message = null
         job = viewModelScope.launch {
             loading = true
-            try {
-                product = repo.lookup(b, codes)
-                if (product == null) message = "Bu barkod bulunamadı."
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                message = "Sorgu yapılamadı. Bağlantınızı kontrol edin."
-            }
+            try { product = repo.lookup(b, codes); if (product == null) message = "Bu barkod bulunamadı." }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { message = "Sorgu yapılamadı. Bağlantınızı kontrol edin." }
             loading = false
         }
     }
@@ -93,25 +78,12 @@ class MainActivity : ComponentActivity() {
             }
             val palette = if (dark) DarkPalette else LightPalette
             val base = if (dark) darkColorScheme() else lightColorScheme()
-            var colors = base.copy(
-                primary = palette.accent,
-                onPrimary = if (dark) Color(0xFF00251A) else Color.White,
-                secondaryContainer = palette.natural.container,
-                onSecondaryContainer = palette.natural.content,
-                onSurface = palette.title,
-                onSurfaceVariant = palette.body,
-                outlineVariant = palette.border
-            )
-            if (vm.theme == "OLED") {
-                colors = colors.copy(
-                    background = Color.Black,
-                    surface = Color.Black,
-                    surfaceContainer = Color.Black,
-                    surfaceContainerLow = Color.Black,
-                    surfaceContainerHigh = palette.header,
-                    surfaceContainerHighest = palette.header
-                )
-            }
+            var colors = base.copy(primary = palette.accent, onPrimary = if (dark) Color(0xFF00251A) else Color.White,
+                secondaryContainer = palette.natural.container, onSecondaryContainer = palette.natural.content,
+                onSurface = palette.title, onSurfaceVariant = palette.body, outlineVariant = palette.border)
+            if (vm.theme == "OLED") colors = colors.copy(background = Color.Black, surface = Color.Black,
+                surfaceContainer = Color.Black, surfaceContainerLow = Color.Black,
+                surfaceContainerHigh = palette.header, surfaceContainerHighest = palette.header)
             CompositionLocalProvider(LocalECodePalette provides palette) {
                 MaterialTheme(colorScheme = colors) { App(vm) }
             }
@@ -360,13 +332,6 @@ fun FilterSheetButton(
     }
 }
 
-private data class BarcodeMatchEntry(
-    val key: String,
-    val label: String,
-    val status: String,
-    val entity: ECodeEntity?
-)
-
 @Composable
 fun App(vm: MainVm) {
     var tab by rememberSaveable { mutableStateOf("kod") }
@@ -382,7 +347,12 @@ fun App(vm: MainVm) {
     LaunchedEffect(focusAsk) { if (focusAsk > 0) { delay(200); focus.requestFocus() } }
     val selected = vm.codes.find { it.kod == detail }
 
-    BackHandler(enabled = selected != null) { detail = null }
+    // 1. Detay sayfası açıksa -> Detaydan çık (Filtre ve Kod Aralığı seçimleri aynen korunur)
+    BackHandler(enabled = selected != null) {
+        detail = null
+    }
+
+    // 2. Barkod sekmesindeyse -> Önce sorgu sonucunu temizle, yoksa E kodları sekmesine dön
     BackHandler(enabled = selected == null && !scan && !settings && tab == "barkod") {
         if (vm.product != null || vm.message != null) {
             vm.clearBarcodeResult()
@@ -390,9 +360,14 @@ fun App(vm: MainVm) {
             tab = "kod"
         }
     }
+
+    // 3. E kodları sekmesinde arama metni yazılıysa -> Sadece arama metnini temizle
     BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isNotEmpty()) {
         query = ""
     }
+
+    // Not: Filtre ve Kod Aralığı kalıcı olduğu için geri tuşu bunları sıfırlamaz;
+    // kullanıcı seçtiği filtre ve kod aralığında kalır, ana ekrandayken geri tuşu doğrudan uygulamadan çıkar.
 
     val filterOptions = listOf(
         SelectorOption("all", "Tümü", "Tümü", "Tüm katkı maddelerini göster"),
@@ -416,11 +391,8 @@ fun App(vm: MainVm) {
     }
 
     Scaffold { pad ->
-        LazyColumn(
-            Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        LazyColumn(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
+            contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
             if (selected != null) {
                 item { TextButton({ detail = null }) { Text("Geri") } }
@@ -433,6 +405,8 @@ fun App(vm: MainVm) {
                     }
                 }
                 item { QuickSummaryCard(selected) }
+                if (selected.mevzuat.isNotBlank()) item { Info("Yasak ve kısıtlamalar", selected.mevzuat) }
+                if (selected.islev.isNotBlank()) item { Info("İşlevi", selected.islev) }
                 item { Info("Kaynak", selected.kaynak) }
                 item { Info("Kısa vade", selected.kisaVade, highlightRisk = true) }
                 item { Info("Uzun vade", selected.uzunVade, highlightRisk = true) }
@@ -488,7 +462,9 @@ fun App(vm: MainVm) {
                                 sheetTitle = "Kod Aralığı Seçin",
                                 options = blockOptions,
                                 selectedId = block,
-                                onSelect = { newBlock -> vm.pickBlock(newBlock) },
+                                onSelect = { newBlock ->
+                                    vm.pickBlock(newBlock)
+                                },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -581,44 +557,15 @@ fun App(vm: MainVm) {
                     item { TextButton({ tab = "kod"; query = ""; focusAsk++ }) { Text("E kodu ile ara") } }
                     vm.product?.let { p ->
                         item { Info(p.ad.ifBlank { "Adsız ürün" }, "${p.marka}\nBarkod: ${p.barkod}") }
-                        item {
-                            Info(
-                                "Ürün alerjen uyarısı",
-                                p.alerjen.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." },
-                                highlightRisk = p.alerjen.isNotBlank()
-                            )
-                        }
-                        if (p.eslesme.isBlank()) {
-                            item { Text("Kayıtta katkı etiketi yok. Bu, üründe katkı olmadığı anlamına gelmez.") }
-                        } else {
-                            val entries = buildList {
-                                p.eslesme.lines().filter { it.isNotBlank() }.forEachIndexed { lineIdx, line ->
-                                    val parts = line.split("|")
-                                    if (parts.size < 3) return@forEachIndexed
-                                    val (tag, status, kods) = parts
-                                    val label = tag.substringAfter(':').uppercase(java.util.Locale.ROOT)
-                                    if (status == UNVERIFIED) {
-                                        add(BarcodeMatchEntry("unverified_$lineIdx", label, status, null))
-                                    } else {
-                                        kods.split(";").filter { it.isNotBlank() }.forEachIndexed { kodIdx, k ->
-                                            val entity = vm.codes.find { it.kod == k }
-                                            if (entity != null) {
-                                                add(BarcodeMatchEntry("${k}_${lineIdx}_$kodIdx", label, status, entity))
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            items(entries, key = { it.key }) { entry ->
-                                val entity = entry.entity
-                                if (entry.status == UNVERIFIED || entity == null) {
-                                    Info(entry.label, UNVERIFIED)
-                                } else {
-                                    ECodeRowCard(
-                                        entity,
-                                        onClick = { detail = entity.kod },
-                                        note = if (entry.status == "tam") "Etiket: ${entry.label}" else "Etiket: ${entry.label} (ana koddan yaklaşık eşleşme)"
-                                    )
+                        item { Info("Ürün alerjen uyarısı", p.alerjen.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." }, highlightRisk = p.alerjen.isNotBlank()) }
+                        if (p.eslesme.isBlank()) item { Text("Kayıtta katkı etiketi yok. Bu, üründe katkı olmadığı anlamına gelmez.") }
+                        p.eslesme.lines().filter { it.isNotBlank() }.forEach { line ->
+                            val (tag, status, kods) = line.split("|")
+                            val label = tag.substringAfter(':').uppercase(java.util.Locale.ROOT)
+                            if (status == UNVERIFIED) item { Info(label, UNVERIFIED) }
+                            else kods.split(";").forEach { k ->
+                                vm.codes.find { it.kod == k }?.let { c ->
+                                    item { ECodeRowCard(c, onClick = { detail = k }, note = if (status == "tam") "Etiket: $label" else "Etiket: $label (ana koddan yaklaşık eşleşme)") }
                                 }
                             }
                         }
@@ -630,31 +577,14 @@ fun App(vm: MainVm) {
     }
     if (scan) Scanner(
         onCode = { scan = false; barcode = it; vm.lookup(it) },
-        onClose = { scan = false; focusAsk++ }
-    )
-    if (settings) {
-        AlertDialog(
-            onDismissRequest = { settings = false },
-            confirmButton = { TextButton({ settings = false }) { Text("Kapat") } },
-            title = { Text("Ayarlar") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Chips(listOf("Açık", "Koyu", "OLED").map { it to it }, vm.theme) { vm.pickTheme(it) }
-                    Text(LEGAL)
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = "Yapım Murat BOSTANCI ® 2026",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = "Ver. ${BuildConfig.APP_VERSION_NAME}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        )
-    }
+        onClose = { scan = false; focusAsk++ })
+    if (settings) AlertDialog({ settings = false }, confirmButton = { TextButton({ settings = false }) { Text("Kapat") } },
+        title = { Text("Ayarlar") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Chips(listOf("Açık", "Koyu", "OLED").map { it to it }, vm.theme) { vm.pickTheme(it) }
+            Text(LEGAL)
+            Text("Yapım Murat BOSTANCI ® 2026 Ver. ${BuildConfig.APP_VERSION_NAME}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } })
 }

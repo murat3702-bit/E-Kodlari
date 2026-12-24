@@ -16,13 +16,13 @@ fun searchCodes(query: String, codes: List<ECodeEntity>, blocks: List<BlockEntit
         .map { if (it.startsWith("kanser")) "kanser" else it }
     val notes = blocks.associate { it.id to fold(it.note) }
     return codes.mapNotNull { c ->
-        val risk = listOf(c.kisaVade, c.uzunVade, c.alerji).map(::fold)
+        val risk = listOf(c.kisaVade, c.uzunVade, c.alerji, c.mevzuat).map(::fold)
         val note = notes[c.blockId].orEmpty()
         if (cancer && (risk + note).any { NO_CANCER.containsMatchIn(it) }) return@mapNotNull null
         // Öncelik: kod > ad > risk > not > kaynak
         val fields = listOf(
             5 to "${fold(c.kod)} ${c.codeNorm}", 4 to fold(c.ad), 3 to risk.joinToString(" "),
-            2 to note, 1 to fold(c.kaynak))
+            2 to note, 1 to fold("${c.kaynak} ${c.islev}"))
         val scores = words.map { w -> fields.firstOrNull { w in it.second }?.first ?: 0 }
         if (scores.any { it == 0 }) null else c to scores.sum()
     }.sortedByDescending { it.second }.map { it.first }
