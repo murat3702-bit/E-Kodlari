@@ -305,3 +305,309 @@ fun FilterSheetButton(
                                 Text(
                                     text = opt.title,
                                     color = if (itemSelected) p.accent else p.title,
+                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                opt.subtitle?.let { sub ->
+                                    Text(
+                                        text = sub,
+                                        color = p.body,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            }
+                            if (itemSelected) {
+                                Text(
+                                    text = "✓",
+                                    color = p.accent,
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun App(vm: MainVm) {
+    var tab by rememberSaveable { mutableStateOf("kod") }
+    var query by rememberSaveable { mutableStateOf("") }
+    val quickFilter = vm.savedFilter
+    val block = vm.savedBlock
+    var detail by rememberSaveable { mutableStateOf<String?>(null) }
+    var settings by remember { mutableStateOf(false) }
+    var barcode by rememberSaveable { mutableStateOf("") }
+    var scan by rememberSaveable { mutableStateOf(false) }
+    var focusAsk by remember { mutableIntStateOf(0) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(focusAsk) { if (focusAsk > 0) { delay(200); focus.requestFocus() } }
+    val selected = vm.codes.find { it.kod == detail }
+
+    BackHandler(enabled = selected != null) {
+        detail = null
+    }
+
+    BackHandler(enabled = selected == null && !scan && !settings && tab == "barkod") {
+        if (vm.product != null || vm.message != null) {
+            vm.clearBarcodeResult()
+        } else {
+            tab = "kod"
+        }
+    }
+
+    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isNotEmpty()) {
+        query = ""
+    }
+
+    val filterOptions = listOf(
+        SelectorOption("all", "Tümü", "Tümü", "Tüm katkı maddelerini göster"),
+        SelectorOption("risky", "Sadece Riskliler", "Sadece Riskliler", "Yüksek risk, yasaklı veya uyarı içerenler"),
+        SelectorOption("natural", "Doğal", "Doğal Kaynaklı", "Bitkisel veya fermantasyon kaynaklı"),
+        SelectorOption("synthetic", "Sentetik", "Sentetik / Kimyasal", "Yapay ve kimyasal üretim"),
+        SelectorOption("animal", "Hayvansal", "Hayvansal / Hassasiyet", "Helal ve vegan hassasiyeti olanlar")
+    )
+
+    val blockOptions = remember(vm.blocks) {
+        listOf(
+            SelectorOption("all_blocks", "Tüm Aralıklar", "Tüm Aralıklar", "E100 – E1599 arası tüm kodlar")
+        ) + vm.blocks.map {
+            SelectorOption(
+                id = it.id,
+                buttonLabel = it.aralik,
+                title = it.aralik,
+                subtitle = it.title
+            )
+        }
+    }
+
+    Scaffold { pad ->
+        val listState = rememberLazyListState()
+        val detailState = rememberSaveable(detail, saver = LazyListState.Saver) { LazyListState() }
+        LazyColumn(
+            state = if (selected != null) detailState else listState,
+            modifier = Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
+            if (selected != null) {
+                item { TextButton({ detail = null }) { Text("Geri") } }
+                item {
+                    val p = LocalECodePalette.current
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ECodeBadge(selected.kod, badgeColorsFor(selected, p), borderColor = attentionBorder(selected))
+                        WarningTagsRow(selected)
+                        Text(selected.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall)
+                    }
+                }
+                item { QuickSummaryCard(selected) }
+                if (selected.mevzuat.isNotBlank()) item { Info("Yasak ve kısıtlamalar", selected.mevzuat) }
+                if (selected.islev.isNotBlank()) item { Info("İşlevi", selected.islev) }
+                item { Info("Kaynak", selected.kaynak) }
+                item { Info("Kısa vade", selected.kisaVade, highlightRisk = true) }
+                item { Info("Uzun vade", selected.uzunVade, highlightRisk = true) }
+                item { Info("Alerji ve kanserojenlik", selected.alerji, highlightRisk = true) }
+                if (tab == "barkod") vm.product?.takeIf { it.alerjen.isNotBlank() }?.let {
+                    item { Info("Ürün alerjen uyarısı", it.alerjen, highlightRisk = true) }
+                }
+                item { Text(LEGAL, style = MaterialTheme.typography.bodySmall) }
+            } else {
+                item {
+                    val p = LocalECodePalette.current
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(Modifier.weight(1f)) { Chips(listOf("kod" to "E kodları", "barkod" to "Barkod"), tab) { tab = it } }
+                        IconButton(onClick = { settings = true }) {
+                            ThreeDotsIcon(tint = p.accent)
+                        }
+                    }
+                }
+                if (tab == "kod") {
+                    item {
+                        CompactSearchBox(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = "Kod, ad, kaynak veya risk ara",
+                            modifier = Modifier.focusRequester(focus),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+                        )
+                    }
+
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterSheetButton(
+                                prefix = "Filtre",
+                                sheetTitle = "Filtre Seçin",
+                                options = filterOptions,
+                                selectedId = quickFilter,
+                                onSelect = { newFilter ->
+                                    vm.pickFilter(newFilter)
+                                    if (newFilter != "all" && block != "all_blocks") {
+                                        vm.pickBlock("all_blocks")
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                            FilterSheetButton(
+                                prefix = "Kod Aralığı",
+                                sheetTitle = "Kod Aralığı Seçin",
+                                options = blockOptions,
+                                selectedId = block,
+                                onSelect = { newBlock ->
+                                    vm.pickBlock(newBlock)
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+
+                    if (query.isBlank() && quickFilter == "all" && block != "all_blocks") {
+                        vm.blocks.find { it.id == block }?.let { item { ECodeHeaderCard(it.title, it.note) } }
+                    }
+
+                    val baseList = if (query.isNotBlank()) {
+                        searchCodes(query, vm.codes, vm.blocks)
+                    } else if (block == "all_blocks") {
+                        vm.codes
+                    } else {
+                        vm.codes.filter { it.blockId == block }
+                    }
+
+                    val list = when (quickFilter) {
+                        "risky" -> baseList.filter { isRiskyCode(it) }
+                        "natural" -> baseList.filter { isNaturalCode(it) }
+                        "synthetic" -> baseList.filter { isSyntheticCode(it) }
+                        "animal" -> baseList.filter { isAnimalSensitive(it) }
+                        else -> baseList
+                    }
+
+                    if (list.isEmpty()) {
+                        item { Text("Bu filtreye uygun E kodu bulunamadı.") }
+                    }
+                    items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
+                } else {
+                    item {
+                        CompactSearchBox(
+                            value = barcode,
+                            onValueChange = { barcode = it.filter(Char::isDigit).take(14) },
+                            placeholder = "Barkod numarası",
+                            modifier = Modifier.focusRequester(focus),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Search
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    if (barcode.length >= 8 && !vm.loading) vm.lookup(barcode)
+                                }
+                            ),
+                            onSearchClick = if (barcode.length >= 8 && !vm.loading) {
+                                { vm.lookup(barcode) }
+                            } else null
+                        )
+                    }
+                    item {
+                        val p = LocalECodePalette.current
+                        val canSearch = barcode.length >= 8 && !vm.loading
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterChip(
+                                selected = canSearch,
+                                onClick = { if (canSearch) vm.lookup(barcode) },
+                                enabled = canSearch,
+                                shape = RoundedCornerShape(8.dp),
+                                label = {
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        Text("Sorgula", fontWeight = FontWeight.SemiBold)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).height(40.dp)
+                            )
+                            FilterChip(
+                                selected = false,
+                                onClick = { scan = true },
+                                shape = RoundedCornerShape(8.dp),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = false,
+                                    borderColor = p.border
+                                ),
+                                label = {
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        Text("Kamerayla tara", fontWeight = FontWeight.SemiBold)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).height(40.dp)
+                            )
+                        }
+                    }
+                    if (vm.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                    vm.message?.let { item { Text(it) } }
+                    item { TextButton({ tab = "kod"; query = ""; focusAsk++ }) { Text("E kodu ile ara") } }
+                    vm.product?.let { p ->
+                        item { Info(p.ad.ifBlank { "Adsız ürün" }, "${p.marka}\nBarkod: ${p.barkod}") }
+                        item { Info("Ürün alerjen uyarısı", p.alerjen.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." }, highlightRisk = p.alerjen.isNotBlank()) }
+                        if (p.eslesme.isBlank()) item { Text("Kayıtta katkı etiketi yok. Bu, üründe katkı olmadığı anlamına gelmez.") }
+                        p.eslesme.lines().filter { it.isNotBlank() }.forEach { line ->
+                            val (tag, status, kods) = line.split("|")
+                            val label = tag.substringAfter(':').uppercase(java.util.Locale.ROOT)
+                            if (status == UNVERIFIED) item { Info(label, UNVERIFIED) }
+                            else kods.split(";").forEach { k ->
+                                vm.codes.find { it.kod == k }?.let { c ->
+                                    item { ECodeRowCard(c, onClick = { detail = k }, note = if (status == "tam") "Etiket: $label" else "Etiket: $label (ana koddan yaklaşık eşleşme)") }
+                                }
+                            }
+                        }
+                        item { Text("Ürün verisi: Open Food Facts (ODbL)", style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
+            }
+        }
+    }
+    if (scan) {
+        Scanner(
+            onCode = { scan = false; barcode = it; vm.lookup(it) },
+            onClose = { scan = false; focusAsk++ }
+        )
+    }
+    if (settings) {
+        AlertDialog(
+            onDismissRequest = { settings = false },
+            confirmButton = {
+                TextButton(onClick = { settings = false }) {
+                    Text("Kapat")
+                }
+            },
+            title = { Text("Ayarlar") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Chips(
+                        items = listOf("Açık", "Koyu", "OLED").map { it to it },
+                        selected = vm.theme,
+                        pick = vm::pickTheme
+                    )
+                    Text(text = LEGAL)
+                    Text(
+                        text = "Yapım Murat BOSTANCI 2026 - Ver. ${BuildConfig.APP_VERSION_NAME}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        )
+    }
+}
