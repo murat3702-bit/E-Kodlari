@@ -390,7 +390,7 @@ fun App(vm: MainVm) {
         LazyColumn(
             state = if (selected != null) detailState else listState,
             modifier = Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
@@ -601,12 +601,12 @@ fun App(vm: MainVm) {
                         pick = vm::pickTheme
                     )
                     Text(text = LEGAL)
-                   Text(
-    text = "Yazılım ve Derleme Murat BOSTANCI® 2026\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",
-    style = MaterialTheme.typography.bodySmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    softWrap = true
-)
+                    Text(
+                        text = "Yazılım ve Derleme Murat BOSTANCI® 2026\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        softWrap = true
+                    )
                 }
             }
         )
