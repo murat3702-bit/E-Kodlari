@@ -580,5 +580,9 @@ fun App(vm: MainVm) {
         title = { Text("Ayarlar") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Chips(listOf("Açık", "Koyu", "OLED").map { it to it }, vm.theme) { vm.pickTheme(it) }
             Text(LEGAL)
+            Text("Yapım Murat BOSTANCI ® 2026 Ver. ${BuildConfig.APP_VERSION_NAME}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
         } })
 }
