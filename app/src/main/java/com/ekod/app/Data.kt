@@ -24,19 +24,28 @@ fun codeNorm(s: String): String {
 
 private val AllergenTrMap = mapOf(
     "milk" to "Süt",
+    "lait" to "Süt",
     "nuts" to "Sert kabuklu yemişler (Fındık, badem vb.)",
+    "fruits-a-coque" to "Sert kabuklu yemişler (Fındık, badem vb.)",
     "peanuts" to "Yer fıstığı",
+    "arachides" to "Yer fıstığı",
     "soybeans" to "Soya fasulyesi",
+    "soja" to "Soya",
     "soya" to "Soya",
     "gluten" to "Gluten",
     "wheat" to "Buğday",
+    "ble" to "Buğday",
     "eggs" to "Yumurta",
     "egg" to "Yumurta",
+    "oeufs" to "Yumurta",
     "fish" to "Balık",
+    "poisson" to "Balık",
     "crustaceans" to "Kabuklu deniz ürünleri",
     "molluscs" to "Yumuşakçalar",
     "mustard" to "Hardal",
+    "moutarde" to "Hardal",
     "celery" to "Kereviz",
+    "celeri" to "Kereviz",
     "sesame-seeds" to "Susam",
     "sesame" to "Susam",
     "sulphur-dioxide-and-sulphites" to "Kükürt dioksit ve sülfitler",
@@ -56,6 +65,52 @@ fun translateAllergens(raw: String): String {
         }
         .distinct()
         .joinToString(", ")
+}
+
+private val ProductTermsTr = listOf(
+    "chewing-gum" to "Sakız",
+    "chewing gum" to "Sakız",
+    "goût mastic" to "Damla Sakızlı",
+    "gout mastic" to "Damla Sakızlı",
+    "mastic" to "Damla Sakızlı",
+    "goût menthe" to "Nane Aromalı",
+    "gout menthe" to "Nane Aromalı",
+    "sans sucre" to "Şekersiz",
+    "sugar free" to "Şekersiz",
+    "sugar-free" to "Şekersiz",
+    "chocolat au lait" to "Sütlü Çikolata",
+    "chocolat noir" to "Bitter Çikolata",
+    "biscuits" to "Bisküvi",
+    "biscuit" to "Bisküvi",
+    "gaufrettes" to "Gofret",
+    "bonbons" to "Şekerleme",
+    "boisson" to "İçecek",
+    "jus de" to "Meyve Suyu",
+    "yaourt" to "Yoğurt",
+    "fromage" to "Peynir",
+    "lait" to "Süt",
+    "eau minérale" to "Maden Suyu",
+    "chips" to "Cips"
+)
+
+fun translateProductNameFallback(rawName: String): String {
+    var result = rawName.trim()
+    val lower = result.lowercase(Locale.ROOT)
+    // Open Food Facts'te yalnızca Fransızca/İngilizce girilmiş yaygın kalıpları Türkçeleştirir
+    if ("chewing-gum" in lower || "chewing gum" in lower) {
+        val brandPart = result
+            .replace(Regex("(?i)chewing[- ]gum"), "")
+            .replace(Regex("(?i)go[uû]t\s+mastic"), "")
+            .replace(Regex("(?i)sans\s+sucre"), "")
+            .trim()
+        val flavor = if ("mastic" in lower) "Damla Sakızlı " else ""
+        val sugar = if ("sans sucre" in lower || "sugar free" in lower) "Şekersiz " else ""
+        return if (brandPart.isNotBlank()) "$brandPart - $sugar${flavor}Sakız" else "$sugar${flavor}Sakız"
+    }
+    for ((foreign, tr) in ProductTermsTr) {
+        if (lower == foreign) return tr
+    }
+    return result
 }
 
 @Entity(tableName = "e_codes")
@@ -162,22 +217,14 @@ class Repo(private val ctx: Context) {
         }
     }
 
-    private fun isFrenchOrGarbage(name: String): Boolean {
-        val lower = name.lowercase(Locale.ROOT)
-        return "chewing-gum" in lower || "goût" in lower || "gout " in lower || " sans sucre" in lower
-    }
-
     suspend fun lookup(barcode: String, all: List<ECodeEntity>): BarcodeProductEntity? {
         dao.product(barcode)?.let { cached ->
-            val translated = translateAllergens(cached.alerjen)
-            val staleLanguage = isFrenchOrGarbage(cached.ad)
-            if (!staleLanguage) {
-                return if (translated != cached.alerjen) {
-                    cached.copy(alerjen = translated).also { dao.putProduct(it) }
-                } else {
-                    cached
-                }
+            val translatedAllergens = translateAllergens(cached.alerjen)
+            val translatedName = translateProductNameFallback(cached.ad)
+            if (translatedAllergens != cached.alerjen || translatedName != cached.ad) {
+                return cached.copy(ad = translatedName, alerjen = translatedAllergens).also { dao.putProduct(it) }
             }
+            return cached
         }
         val r = try { api.product(barcode) } catch (e: HttpException) { if (e.code() == 404) return null else throw e }
         val p = r.product?.takeIf { r.status != 0 } ?: return null
@@ -188,13 +235,15 @@ class Repo(private val ctx: Context) {
         val rawAllergens = listOfNotNull(p.allergens, p.allergens_from_ingredients).filter { it.isNotBlank() }.joinToString(",")
         val allergens = translateAllergens(rawAllergens)
 
-        val resolvedName = listOfNotNull(
+        val rawName = listOfNotNull(
             p.product_name_tr,
             p.generic_name_tr,
             p.product_name,
             p.product_name_en,
             p.generic_name
         ).map { it.trim() }.firstOrNull { it.isNotBlank() }.orEmpty()
+
+        val resolvedName = translateProductNameFallback(rawName)
 
         return BarcodeProductEntity(barcode, resolvedName,
             p.brands.orEmpty(), allergens, matches, System.currentTimeMillis()).also { dao.putProduct(it) }
