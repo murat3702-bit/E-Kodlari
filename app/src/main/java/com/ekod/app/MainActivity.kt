@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.*
 
 class MainVm(app: Application) : AndroidViewModel(app) {
