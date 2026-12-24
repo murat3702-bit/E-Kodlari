@@ -13,8 +13,9 @@ android {
         applicationId = "com.ekod.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 28
-        versionName = "1.27"
+        versionCode = 27
+        versionName = "1.26"
+        buildConfigField("String", "APP_VERSION_NAME", "\"${versionName}\"")
 
         // Sadece Türkçe ve İngilizce dil kaynaklarını dahil et
         resourceConfigurations += listOf("tr", "en")
@@ -61,6 +62,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Gereksiz lisans ve meta-data dosyalarını APK'dan temizle
