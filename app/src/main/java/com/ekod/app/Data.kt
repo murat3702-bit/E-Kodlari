@@ -94,14 +94,13 @@ private val ProductTermsTr = listOf(
 )
 
 fun translateProductNameFallback(rawName: String): String {
-    var result = rawName.trim()
+    val result = rawName.trim()
     val lower = result.lowercase(Locale.ROOT)
-    // Open Food Facts'te yalnızca Fransızca/İngilizce girilmiş yaygın kalıpları Türkçeleştirir
     if ("chewing-gum" in lower || "chewing gum" in lower) {
         val brandPart = result
             .replace(Regex("(?i)chewing[- ]gum"), "")
-            .replace(Regex("(?i)go[uû]t\s+mastic"), "")
-            .replace(Regex("(?i)sans\s+sucre"), "")
+            .replace(Regex("(?i)go[uû]t\\s+mastic"), "")
+            .replace(Regex("(?i)sans\\s+sucre"), "")
             .trim()
         val flavor = if ("mastic" in lower) "Damla Sakızlı " else ""
         val sugar = if ("sans sucre" in lower || "sugar free" in lower) "Şekersiz " else ""
