@@ -601,11 +601,12 @@ fun App(vm: MainVm) {
                         pick = vm::pickTheme
                     )
                     Text(text = LEGAL)
-                    Text(
-                        text = "Yazılım ve Derleme Murat BOSTANCI® 2026\nVer. ${BuildConfig.APP_VERSION_NAME}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                   Text(
+    text = "Yazılım ve Derleme Murat BOSTANCI® 2026\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    softWrap = true
+)
                 }
             }
         )
