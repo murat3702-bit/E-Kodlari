@@ -602,7 +602,7 @@ fun App(vm: MainVm) {
                     )
                     Text(text = LEGAL)
                     Text(
-                        text = "Yapım Murat BOSTANCI 2026 - Ver. ${BuildConfig.APP_VERSION_NAME}",
+                        text = "Yazılım ve Derleme Murat BOSTANCI® 2026\nVer. ${BuildConfig.APP_VERSION_NAME}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
