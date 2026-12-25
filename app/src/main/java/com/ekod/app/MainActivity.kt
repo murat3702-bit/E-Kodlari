@@ -1,5 +1,8 @@
 package com.ekod.app
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.foundation.shape.GenericShape
 import android.app.Application
 import android.graphics.Color as AColor
 import android.net.Uri
@@ -307,97 +310,89 @@ fun FloatingBottomBar(
     val barColor = if (isDark) Color(0xFF222A27) else Color(0xFFE4EDE9)
     val inactiveTint = p.body.copy(alpha = 0.72f)
     val activeTint = p.accent
+    // Ölçüler referans görselden alınmıştır (1080 px genişlik = 360 dp).
+    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val extra = (navInset - 24.dp).coerceAtLeast(0.dp)
+
+    // Kenardan kenara bar: 70 dp yükseklik, 30 dp üst köşe, ortada 32 dp yarıçaplı kabarıklık.
+    val unit = LocalDensity.current.density
+    val shape = GenericShape { size, _ ->
+        val top = 14f * unit
+        val r = 30f * unit
+        val cx = size.width / 2f
+        val bump = 32f * unit
+        moveTo(0f, top + r)
+        arcTo(Rect(0f, top, 2 * r, top + 2 * r), 180f, 90f, false)
+        arcTo(Rect(cx - bump, 0f, cx + bump, 2 * bump), 214.2f, 111.6f, false)
+        arcTo(Rect(size.width - 2 * r, top, size.width, top + 2 * r), 270f, 90f, false)
+        lineTo(size.width, size.height)
+        lineTo(0f, size.height)
+        close()
+    }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
+            .height(84.dp + extra)
     ) {
         Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(70.dp),
-            shape = RoundedCornerShape(35.dp),
+            modifier = Modifier.fillMaxSize(),
+            shape = shape,
             color = barColor,
-            border = BorderStroke(1.dp, if (isDark) Color(0xFF3D4A45) else Color(0xFFBCCDC6)),
-            shadowElevation = 14.dp
+            shadowElevation = 10.dp
+        ) {}
+
+        // Ana sayfa: merkez soldan 48 dp, bar üstünden 30 dp.
+        val homeTint = if (activeTab == "kod") activeTint else inactiveTint
+        Box(
+            modifier = Modifier
+                .offset(x = 16.dp, y = 20.dp)
+                .size(width = 64.dp, height = 56.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .clickable(onClickLabel = "Ana sayfa", onClick = onHome)
         ) {
-            Row(
+            HomeNavIcon(
+                tint = homeTint,
+                modifier = Modifier.align(Alignment.TopCenter).offset(y = 11.dp)
+            )
+            Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                val homeActive = activeTab == "kod"
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable(onClick = onHome)
-                        .padding(vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    HomeNavIcon(tint = if (homeActive) activeTint else inactiveTint)
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(if (homeActive) activeTint else Color.Transparent)
-                    )
-                }
+                    .align(Alignment.TopCenter)
+                    .offset(y = 42.5.dp)
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(if (activeTab == "kod") activeTint else Color.Transparent)
+            )
+        }
 
-                val scanActive = activeTab == "barkod"
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable(onClick = onScan)
-                        .padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Surface(
-                        modifier = Modifier.size(52.dp),
-                        shape = CircleShape,
-                        color = activeTint
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            BarcodeFrameIcon(
-                                tint = if (isDark) Color(0xFF0A1410) else Color.White,
-                                cutout = activeTint
-                            )
-                        }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(if (scanActive) activeTint else Color.Transparent)
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable(onClick = onSettings)
-                        .padding(vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    HamburgerMenuIcon(tint = inactiveTint)
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(Color.Transparent)
-                    )
-                }
+        // Tarama: 52 dp daire, barın üstünden 8 dp taşar.
+        Surface(
+            onClick = onScan,
+            modifier = Modifier.align(Alignment.TopCenter).offset(y = 6.dp).size(52.dp),
+            shape = CircleShape,
+            color = activeTint
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                BarcodeFrameIcon(
+                    tint = if (isDark) Color(0xFF0A1410) else Color.White,
+                    cutout = activeTint
+                )
             }
+        }
+
+        // Menü: ana sayfa ile simetrik.
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = (-16).dp, y = 20.dp)
+                .size(width = 64.dp, height = 56.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .clickable(onClickLabel = "Menü", onClick = onSettings)
+        ) {
+            HamburgerMenuIcon(
+                tint = inactiveTint,
+                modifier = Modifier.align(Alignment.TopCenter).offset(y = 11.dp)
+            )
         }
     }
 }
