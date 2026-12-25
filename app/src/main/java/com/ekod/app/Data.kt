@@ -105,7 +105,7 @@ fun translateProductNameFallback(rawName: String): String {
         val brandPart = result
             .replace(Regex("(?i)chewing[- ]gum"), "")
             .replace(Regex("(?i)go[uû]t\s+mastic"), "")
-            .replace(Regex("(?i)sans\s+sucre"), "")
+            .replace(Regex("""(?i)sans\s+sucre"""), "")
             .trim()
         val flavor = if ("mastic" in lower) "Damla Sakızlı " else ""
         val sugar = if ("sans sucre" in lower || "sugar free" in lower) "Şekersiz " else ""
@@ -168,7 +168,7 @@ data class ECodeEntity(
     val searchText: String, val islev: String, val mevzuat: String, val dosya: String
 ) {
     fun aliases(): List<String> {
-        val m = Regex("(.+?)\(([ivx]+)\)-\(([ivx]+)\)").matchEntire(fold(kod).replace(" ", ""))
+        val m = Regex("""(.+?)\(([ivx]+)\)-\(([ivx]+)\)""").matchEntire(fold(kod).replace(" ", ""))
             ?: return listOf(codeNorm)
         val (base, a, b) = m.destructured
         return listOf(codeNorm, codeNorm(base), codeNorm(base + a), codeNorm(base + b))
@@ -242,11 +242,11 @@ const val UNVERIFIED = "dogrulanmadi"
 fun match(tag: String, all: List<ECodeEntity>): Pair<String, List<ECodeEntity>> {
     val n = codeNorm(tag.substringAfter(':'))
     all.filter { n in it.aliases() }.let { if (it.isNotEmpty()) return "tam" to it }
-    val base = Regex("(e\d{3,4}[a-hj-uwyz]?)[ivx]+").matchEntire(n)?.groupValues?.get(1) ?: n
+    val base = Regex("""(e\d{3,4}[a-hj-uwyz]?)[ivx]+""").matchEntire(n)?.groupValues?.get(1) ?: n
     var hit = all.filter { base in it.aliases() }
     if (hit.isEmpty()) {
-        val main = Regex("e\d+").find(n)?.value
-        hit = all.filter { Regex("e\d+").find(it.codeNorm)?.value == main }
+        val main = Regex("""e\d+""").find(n)?.value
+        hit = all.filter { Regex("""e\d+""").find(it.codeNorm)?.value == main }
     }
     return (if (hit.isEmpty()) UNVERIFIED else "ana") to hit
 }
