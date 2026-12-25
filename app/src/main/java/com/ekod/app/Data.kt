@@ -102,8 +102,8 @@ fun translateProductNameFallback(rawName: String): String {
     if ("chewing-gum" in lower || "chewing gum" in lower) {
         val brandPart = result
             .replace(Regex("(?i)chewing[- ]gum"), "")
-            .replace(Regex("(?i)go[uû]t\\s+mastic"), "")
-            .replace(Regex("(?i)sans\\s+sucre"), "")
+            .replace(Regex("(?i)go[uû]t\s+mastic"), "")
+            .replace(Regex("(?i)sans\s+sucre"), "")
             .trim()
         val flavor = if ("mastic" in lower) "Damla Sakızlı " else ""
         val sugar = if ("sans sucre" in lower || "sugar free" in lower) "Şekersiz " else ""
@@ -115,11 +115,62 @@ fun translateProductNameFallback(rawName: String): String {
     return result
 }
 
+private val IngredientPhrasesTr = listOf(
+    Regex("(?i)\bskimmed\s+milk\s+powder\b") to "yağsız süt tozu",
+    Regex("(?i)\bwhole\s+milk\s+powder\b") to "tam yağlı süt tozu",
+    Regex("(?i)\bmilk\s+powder\b") to "süt tozu",
+    Regex("(?i)\bwhey\s+powder\b") to "peynir altı suyu tozu",
+    Regex("(?i)\bpistachio\s+paste\b") to "antep fıstığı ezmesi",
+    Regex("(?i)\bhazelnut\s+paste\b") to "fındık ezmesi",
+    Regex("(?i)\bsunflower\s+oil\b") to "ayçiçek yağı",
+    Regex("(?i)\bpalm\s+oil\b") to "palm yağı",
+    Regex("(?i)\bcottonseed\s+oil\b") to "pamuk yağı",
+    Regex("(?i)\bvegetable\s+oil\b") to "bitkisel yağ",
+    Regex("(?i)\bsoy\s+lecithin\b") to "soya lesitini",
+    Regex("(?i)\bsunflower\s+lecithin\b") to "ayçiçek lesitini",
+    Regex("(?i)\bnatural\s+flavo[u]?r(ing)?\b") to "doğal aroma verici",
+    Regex("(?i)\bartificial\s+flavo[u]?r(ing)?\b") to "yapay aroma verici",
+    Regex("(?i)\bflavo[u]?r(ing)?\b") to "aroma verici",
+    Regex("(?i)\bemulsifier\b") to "emülgatör",
+    Regex("(?i)\bpistachio(s)?\b") to "antep fıstığı",
+    Regex("(?i)\bhazelnut(s)?\b") to "fındık",
+    Regex("(?i)\balmond(s)?\b") to "badem",
+    Regex("(?i)\bpeanut(s)?\b") to "yer fıstığı",
+    Regex("(?i)\bwalnut(s)?\b") to "ceviz",
+    Regex("(?i)\bcashew(s)?\b") to "kaju",
+    Regex("(?i)\bsugar\b") to "şeker",
+    Regex("(?i)\bsalt\b") to "tuz",
+    Regex("(?i)\bvanilla\b") to "vanilin",
+    Regex("(?i)\bcocoa\s+powder\b") to "kakao tozu",
+    Regex("(?i)\bcocoa\s+butter\b") to "kakao yağı",
+    Regex("(?i)\bcocoa\b") to "kakao",
+    Regex("(?i)\bwater\b") to "su"
+)
+
+fun translateIngredientsIfEnglish(raw: String): String {
+    val clean = raw.replace("_", "").trim()
+    if (clean.isBlank()) return ""
+    val lower = clean.lowercase(Locale.ROOT)
+    val looksEnglish = Regex(
+        "\b(sugar|sunflower|skimmed|whey|pistachio|emulsifier|lecithin|flavo[u]?r|vanilla|hazelnut|almond|peanut|cocoa|oil)\b"
+    ).containsMatchIn(lower)
+    val hasTurkish = Regex("[ğüşöçİĞÜŞÖÇ]|\b(şeker|yağı|süt|tozu|emülgatör|aroma|fıstık|fındık|badem|soya|tuz)\b")
+        .containsMatchIn(lower)
+    if (!looksEnglish || hasTurkish) return clean
+    var out = clean
+    IngredientPhrasesTr.forEach { (pattern, tr) ->
+        out = out.replace(pattern, tr)
+    }
+    return out.replaceFirstChar { ch ->
+        if (ch.isLowerCase()) ch.titlecase(Locale("tr", "TR")) else ch.toString()
+    }
+}
+
 @Entity(tableName = "e_codes")
 data class ECodeEntity(@PrimaryKey val kod: String, val codeNorm: String, val ad: String, val kaynak: String,
     val kisaVade: String, val uzunVade: String, val alerji: String, val blockId: String, val searchText: String, val islev: String, val mevzuat: String, val dosya: String) {
     fun aliases(): List<String> {
-        val m = Regex("(.+?)\\(([ivx]+)\\)-\\(([ivx]+)\\)").matchEntire(fold(kod).replace(" ", ""))
+        val m = Regex("(.+?)\(([ivx]+)\)-\(([ivx]+)\)").matchEntire(fold(kod).replace(" ", ""))
             ?: return listOf(codeNorm)
         val (base, a, b) = m.destructured
         return listOf(codeNorm, codeNorm(base), codeNorm(base + a), codeNorm(base + b))
@@ -185,11 +236,11 @@ const val UNVERIFIED = "dogrulanmadi"
 fun match(tag: String, all: List<ECodeEntity>): Pair<String, List<ECodeEntity>> {
     val n = codeNorm(tag.substringAfter(':'))
     all.filter { n in it.aliases() }.let { if (it.isNotEmpty()) return "tam" to it }
-    val base = Regex("(e\\d{3,4}[a-hj-uwyz]?)[ivx]+").matchEntire(n)?.groupValues?.get(1) ?: n
+    val base = Regex("(e\d{3,4}[a-hj-uwyz]?)[ivx]+").matchEntire(n)?.groupValues?.get(1) ?: n
     var hit = all.filter { base in it.aliases() }
     if (hit.isEmpty()) {
-        val main = Regex("e\\d+").find(n)?.value
-        hit = all.filter { Regex("e\\d+").find(it.codeNorm)?.value == main }
+        val main = Regex("e\d+").find(n)?.value
+        hit = all.filter { Regex("e\d+").find(it.codeNorm)?.value == main }
     }
     return (if (hit.isEmpty()) UNVERIFIED else "ana") to hit
 }
@@ -213,8 +264,8 @@ private fun formatNutriments(n: Map<String, Any?>?): String {
         num("energy-kcal_100g")?.let { "${fmt(it)} kcal" },
         (num("energy-kj_100g") ?: num("energy_100g"))?.let { "${fmt(it)} kJ" }
     ).joinToString(" / ")
-    val rows = listOf("Yağ" to "fat", "  Doymuş yağ" to "saturated-fat", "Karbonhidrat" to "carbohydrates",
-        "  Şekerler" to "sugars", "Lif" to "fiber", "Protein" to "proteins", "Tuz" to "salt")
+    val rows = listOf("Yağ" to "fat", "Doymuş yağ" to "saturated-fat", "Karbonhidrat" to "carbohydrates",
+        "Şekerler" to "sugars", "Lif" to "fiber", "Protein" to "proteins", "Tuz" to "salt")
         .mapNotNull { (label, key) -> num("${key}_100g")?.let { "$label: ${fmt(it)} g" } }
     return (listOfNotNull(energy.takeIf { it.isNotEmpty() }?.let { "Enerji: $it" }) + rows).joinToString("\n")
 }
@@ -331,7 +382,9 @@ class Repo(private val ctx: Context) {
         val traces = translateAllergens(p.traces_tags.orEmpty().joinToString(","))
         val name = translateProductNameFallback(firstText(p.product_name_tr, p.generic_name_tr, p.product_name,
             p.product_name_en, p.generic_name))
-        val ingredients = firstText(p.ingredients_text_tr, p.ingredients_text, p.ingredients_text_en).replace("_", "")
+        val ingredients = translateIngredientsIfEnglish(
+            firstText(p.ingredients_text_tr, p.ingredients_text, p.ingredients_text_en)
+        )
         return BarcodeProductEntity(barcode, name, p.brands.orEmpty(), allergens, matches, System.currentTimeMillis(),
             ingredients, formatNutriments(p.nutriments), traces).also { dao.putProduct(it) }
     }
