@@ -384,21 +384,41 @@ fun ECodeHeaderCard(title: String, subtitle: String, modifier: Modifier = Modifi
     }
 }
 
+fun riskStripColor(item: ECodeEntity): Color = when (buildQuickSummary(item).level) {
+    RiskLevel.HIGH -> Color(0xFFFF5252)
+    RiskLevel.MODERATE -> Color(0xFFFFA726)
+    RiskLevel.LOW -> Color(0xFF2ECC71)
+}
+
 @Composable
 fun ECodeRowCard(item: ECodeEntity, onClick: () -> Unit, modifier: Modifier = Modifier, note: String? = null) {
     val p = LocalECodePalette.current
+    val stripColor = riskStripColor(item)
     Surface(onClick, modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = p.card,
         border = BorderStroke(1.dp, p.border)) {
-        Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ECodeBadge(item.kod, badgeColorsFor(item, p), Modifier.widthIn(min = 60.dp), borderColor = attentionBorder(item))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(item.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
-                if (item.islev.isNotBlank()) Text(item.islev, color = p.accent, style = MaterialTheme.typography.labelLarge)
-                if (item.mevzuat.isNotBlank()) Text("Yasak / kısıt bilgisi var", color = Color(0xFFE07A1F), style = MaterialTheme.typography.labelMedium)
-                Text(item.kaynak, color = p.body, fontWeight = FontWeight.Normal, maxLines = 2,
-                    overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-                WarningTagsRow(item)
-                note?.let { Text(it, color = p.body, style = MaterialTheme.typography.labelMedium) }
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Box(
+                Modifier
+                    .width(5.dp)
+                    .fillMaxHeight()
+                    .background(stripColor)
+            )
+            Row(
+                Modifier
+                    .weight(1f)
+                    .padding(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ECodeBadge(item.kod, badgeColorsFor(item, p), Modifier.widthIn(min = 60.dp), borderColor = attentionBorder(item))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(item.ad, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
+                    if (item.islev.isNotBlank()) Text(item.islev, color = p.accent, style = MaterialTheme.typography.labelLarge)
+                    if (item.mevzuat.isNotBlank()) Text("Yasak / kısıt bilgisi var", color = Color(0xFFE07A1F), style = MaterialTheme.typography.labelMedium)
+                    Text(item.kaynak, color = p.body, fontWeight = FontWeight.Normal, maxLines = 2,
+                        overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                    WarningTagsRow(item)
+                    note?.let { Text(it, color = p.body, style = MaterialTheme.typography.labelMedium) }
+                }
             }
         }
     }

@@ -467,17 +467,9 @@ fun App(vm: MainVm) {
         query = ""
     }
 
-    val filterOptions = listOf(
-        SelectorOption("all", "Tümü", "Tümü", "Tüm katkı maddelerini göster"),
-        SelectorOption("risky", "Sadece Riskliler", "Sadece Riskliler", "Yüksek risk, yasaklı veya uyarı içerenler"),
-        SelectorOption("natural", "Doğal", "Doğal Kaynaklı", "Bitkisel veya fermantasyon kaynaklı"),
-        SelectorOption("synthetic", "Sentetik", "Sentetik / Kimyasal", "Yapay ve kimyasal üretim"),
-        SelectorOption("animal", "Hayvansal", "Hayvansal / Hassasiyet", "Helal ve vegan hassasiyeti olanlar")
-    )
-
     val blockOptions = remember(vm.blocks) {
         listOf(
-            SelectorOption("all_blocks", "Tüm Aralıklar", "Tüm Aralıklar", "E100 – E1599 arası tüm kodlar")
+            SelectorOption("all_blocks", "Tümü", "Tümü", "E100 – E1599 arası tüm kodlar")
         ) + vm.blocks.map {
             SelectorOption(
                 id = it.id,
@@ -545,52 +537,26 @@ fun App(vm: MainVm) {
                     }
 
                     item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilterSheetButton(
-                                prefix = "Filtre",
-                                sheetTitle = "Filtre Seçin",
-                                options = filterOptions,
-                                selectedId = quickFilter,
-                                onSelect = { newFilter ->
-                                    vm.pickFilter(newFilter)
-                                    if (newFilter != "all" && block != "all_blocks") {
-                                        vm.pickBlock("all_blocks")
-                                    }
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                            FilterSheetButton(
-                                prefix = "Kod Aralığı",
-                                sheetTitle = "Kod Aralığı Seçin",
-                                options = blockOptions,
-                                selectedId = block,
-                                onSelect = { newBlock -> vm.pickBlock(newBlock) },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+                        FilterSheetButton(
+                            prefix = "Kod Aralığı",
+                            sheetTitle = "Kod Aralığı Seçin",
+                            options = blockOptions,
+                            selectedId = block,
+                            onSelect = { newBlock -> vm.pickBlock(newBlock) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
 
-                    if (query.isBlank() && quickFilter == "all" && block != "all_blocks") {
+                    if (query.isBlank() && block != "all_blocks") {
                         vm.blocks.find { it.id == block }?.let { item { ECodeHeaderCard(it.title, it.note) } }
                     }
 
-                    val baseList = if (query.isNotBlank()) {
+                    val list = if (query.isNotBlank()) {
                         searchCodes(query, vm.codes, vm.blocks)
                     } else if (block == "all_blocks") {
                         vm.codes
                     } else {
                         vm.codes.filter { it.blockId == block }
-                    }
-
-                    val list = when (quickFilter) {
-                        "risky" -> baseList.filter { isRiskyCode(it) }
-                        "natural" -> baseList.filter { isNaturalCode(it) }
-                        "synthetic" -> baseList.filter { isSyntheticCode(it) }
-                        "animal" -> baseList.filter { isAnimalSensitive(it) }
-                        else -> baseList
                     }
 
                     if (list.isEmpty()) {
