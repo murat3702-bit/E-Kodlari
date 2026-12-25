@@ -15,7 +15,11 @@ android {
         targetSdk = 35
         versionCode = 44
         versionName = "1.43"
+        val buildYear = providers.environmentVariable("BUILD_YEAR")
+            .orElse(java.time.Year.now().value.toString())
+            .get()
         buildConfigField("String", "APP_VERSION_NAME", "\"${versionName}\"")
+        buildConfigField("String", "BUILD_YEAR", "\"$buildYear\"")
 
         // Sadece Türkçe ve İngilizce dil kaynaklarını dahil et
         resourceConfigurations += listOf("tr", "en")
