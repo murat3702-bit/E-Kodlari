@@ -1,3 +1,5 @@
+import java.util.Calendar
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -13,15 +15,10 @@ android {
         applicationId = "com.ekod.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 45
-        versionName = "1.44"
-        val buildYear = providers.environmentVariable("BUILD_YEAR")
-            .orElse(
-                providers.provider {
-                    java.util.Calendar.getInstance().get(java.util.Calendar.YEAR).toString()
-                }
-            )
-            .get()
+        versionCode = 44
+        versionName = "1.43"
+        val buildYear = providers.environmentVariable("BUILD_YEAR").orNull
+            ?: Calendar.getInstance().get(Calendar.YEAR).toString()
         buildConfigField("String", "APP_VERSION_NAME", "\"${versionName}\"")
         buildConfigField("String", "BUILD_YEAR", "\"$buildYear\"")
 
