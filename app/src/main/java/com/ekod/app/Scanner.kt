@@ -39,6 +39,31 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 
+/* Aynı kod art arda 3 karede okunmadan kabul edilmez; kısa okuma boşlukları hoş görülür. */
+private class ScanGuard(private val needed: Int = 3, private val maxGap: Int = 4) {
+    private var last: String? = null
+    private var count = 0
+    private var gap = 0
+    fun accept(code: String?): String? {
+        if (code == null) {
+            if (++gap > maxGap) { last = null; count = 0 }
+            return null
+        }
+        gap = 0
+        count = if (code == last) count + 1 else 1
+        last = code
+        return code.takeIf { count >= needed }
+    }
+}
+
+/* EAN/UPC-A kontrol basamağı doğrulaması (UPC-E için yalnız uzunluk ve rakam). */
+private fun isValidProductCode(code: String?, format: Int): Boolean {
+    if (code == null || code.length !in 6..13 || !code.all(Char::isDigit)) return false
+    if (format == Barcode.FORMAT_UPC_E) return true
+    val sum = code.dropLast(1).reversed().mapIndexed { i, c -> c.digitToInt() * if (i % 2 == 0) 3 else 1 }.sum()
+    return (10 - sum % 10) % 10 == code.last().digitToInt()
+}
+
 @Composable
 fun Scanner(onCode: (String) -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
@@ -66,20 +91,20 @@ fun Scanner(onCode: (String) -> Unit, onClose: () -> Unit) {
                         Barcode.FORMAT_EAN_13,
                         Barcode.FORMAT_EAN_8,
                         Barcode.FORMAT_UPC_A,
-                        Barcode.FORMAT_UPC_E,
-                        Barcode.FORMAT_QR_CODE,
-                        Barcode.FORMAT_DATA_MATRIX
+                        Barcode.FORMAT_UPC_E
                     )
                     .build()
             )
             val main = ContextCompat.getMainExecutor(ctx)
+            val guard = ScanGuard()
             var done = false
             controller.setImageAnalysisAnalyzer(main, MlKitAnalyzer(listOf(scanner), ImageAnalysis.COORDINATE_SYSTEM_ORIGINAL, main) { result ->
-                val code = result.getValue(scanner)?.firstNotNullOfOrNull { it.rawValue }
-                if (code != null && !done) {
+                val found = result.getValue(scanner).orEmpty().firstOrNull { isValidProductCode(it.rawValue, it.format) }?.rawValue
+                val confirmed = guard.accept(found)
+                if (confirmed != null && !done) {
                     done = true
                     controller.enableTorch(false)
-                    onCode(code)
+                    onCode(confirmed)
                 }
             })
             controller.bindToLifecycle(owner)

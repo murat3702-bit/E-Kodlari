@@ -413,8 +413,8 @@ fun App(vm: MainVm) {
                 item { Info("Kısa vade", selected.kisaVade, highlightRisk = true) }
                 item { Info("Uzun vade", selected.uzunVade, highlightRisk = true) }
                 item { Info("Alerji ve kanserojenlik", selected.alerji, highlightRisk = true) }
-                if (tab == "barkod") vm.product?.takeIf { it.alerjen.isNotBlank() }?.let {
-                    item { Info("Ürün alerjen uyarısı", it.alerjen, highlightRisk = true) }
+                if (tab == "barkod") vm.product?.let { allergenSummary(it) }?.takeIf { it.isNotBlank() }?.let {
+                    item { Info("Ürün alerjen uyarısı", it, highlightRisk = true) }
                 }
                 item { Text(LEGAL, style = MaterialTheme.typography.bodySmall) }
             } else {
@@ -559,17 +559,24 @@ fun App(vm: MainVm) {
                     item { TextButton({ tab = "kod"; query = ""; focusAsk++ }) { Text("E kodu ile ara") } }
                     vm.product?.let { p ->
                         item { Info(p.ad.ifBlank { "Adsız ürün" }, "${p.marka}\nBarkod: ${p.barkod}") }
-                        item { Info("Ürün alerjen uyarısı", p.alerjen.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." }, highlightRisk = p.alerjen.isNotBlank()) }
+                        item {
+                            val a = allergenSummary(p)
+                            Info("Ürün alerjen uyarısı", a.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." }, highlightRisk = a.isNotBlank())
+                        }
+                        item { Info("İçindekiler", p.icindekiler.ifBlank { "Kayıtta içindekiler metni yok. Ambalajı kontrol edin." }) }
+                        item { Info("Besin değerleri (100 g / 100 ml)", p.besin.ifBlank { "Kayıtta besin değeri yok." }) }
                         if (p.eslesme.isBlank()) item { Text("Kayıtta katkı etiketi yok. Bu, üründe katkı olmadığı anlamına gelmez.") }
-                        p.eslesme.lines().filter { it.isNotBlank() }.forEach { line ->
-                            val (tag, status, kods) = line.split("|")
-                            val label = tag.substringAfter(':').uppercase(java.util.Locale.ROOT)
-                            if (status == UNVERIFIED) item { Info(label, UNVERIFIED) }
-                            else kods.split(";").forEach { k ->
-                                vm.codes.find { it.kod == k }?.let { c ->
-                                    item { ECodeRowCard(c, onClick = { detail = k }, note = if (status == "tam") "Etiket: $label" else "Etiket: $label (ana koddan yaklaşık eşleşme)") }
-                                }
-                            }
+                        val additives = groupAdditives(p.eslesme, vm.codes)
+                        items(additives.cards, key = { "urun-${it.item.kod}" }) { card ->
+                            val note = "Etiket: ${card.labels.joinToString(", ")}" +
+                                if (card.exact) "" else " (ana koddan yaklaşık eşleşme)"
+                            ECodeRowCard(card.item, onClick = { detail = card.item.kod }, note = note)
+                        }
+                        additives.ambiguous.forEach { (label, options) ->
+                            item { Info("$label: tür belirtilmemiş", "Olası kayıtlar: ${options.joinToString(", ") { it.kod }}. Ambalajdan kontrol edin.") }
+                        }
+                        if (additives.unverified.isNotEmpty()) item {
+                            Info("Doğrulanamayan katkılar", "Dikkat: ${additives.unverified.joinToString(", ")} uygulamadaki listede bulunamadı. Güvenli olduğu anlamına gelmez.", highlightRisk = true)
                         }
                         item { Text("Ürün verisi: Open Food Facts (ODbL)", style = MaterialTheme.typography.bodySmall) }
                     }

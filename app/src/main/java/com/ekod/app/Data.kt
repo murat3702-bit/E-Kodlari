@@ -50,7 +50,10 @@ private val AllergenTrMap = mapOf(
     "sesame" to "Susam",
     "sulphur-dioxide-and-sulphites" to "Kükürt dioksit ve sülfitler",
     "sulphites" to "Sülfitler",
-    "lupin" to "Acı bakla"
+    "lupin" to "Acı bakla",
+    "pistachio" to "Antep fıstığı",
+    "pistachio-nuts" to "Antep fıstığı",
+    "hazelnuts" to "Fındık"
 )
 
 fun translateAllergens(raw: String): String {
@@ -125,7 +128,8 @@ data class ECodeEntity(@PrimaryKey val kod: String, val codeNorm: String, val ad
 }
 @Entity(tableName = "barcode_products")
 data class BarcodeProductEntity(@PrimaryKey val barkod: String, val ad: String, val marka: String,
-    val alerjen: String, val eslesme: String, val cekilme: Long)
+    val alerjen: String, val eslesme: String, val cekilme: Long,
+    val icindekiler: String, val besin: String, val izler: String)
 @Entity(tableName = "blocks")
 data class BlockEntity(@PrimaryKey val id: String, val title: String, val aralik: String, val note: String, val sira: Int)
 @Entity(tableName = "meta")
@@ -144,7 +148,7 @@ data class Meta(@PrimaryKey val id: Int, val version: Int)
     @Query("DELETE FROM blocks") suspend fun clearBlocks()
     @Query("DELETE FROM barcode_products") suspend fun clearProducts()
 }
-@Database(entities = [ECodeEntity::class, BarcodeProductEntity::class, BlockEntity::class, Meta::class], version = 4, exportSchema = false)
+@Database(entities = [ECodeEntity::class, BarcodeProductEntity::class, BlockEntity::class, Meta::class], version = 5, exportSchema = false)
 abstract class Db : RoomDatabase() { abstract fun dao(): EDao }
 
 private data class Manifest(val schema_version: Int, val blocks: List<ManifestBlock>)
@@ -162,11 +166,18 @@ data class OffProduct(
     val brands: String?,
     val allergens: String?,
     val allergens_from_ingredients: String?,
-    val additives_tags: List<String>?
+    val additives_tags: List<String>?,
+    val ingredients_text_tr: String?,
+    val ingredients_text: String?,
+    val ingredients_text_en: String?,
+    val allergens_hierarchy: List<String>?,
+    val allergens_tags: List<String>?,
+    val traces_tags: List<String>?,
+    val nutriments: Map<String, Any?>?
 )
 data class OffResponse(val status: Int?, val product: OffProduct?)
 interface OffApi {
-    @GET("api/v2/product/{code}?lc=tr&cc=tr&fields=product_name,product_name_tr,product_name_en,generic_name_tr,generic_name,brands,allergens,allergens_from_ingredients,additives_tags")
+    @GET("api/v2/product/{code}?lc=tr&cc=tr&fields=product_name,product_name_tr,product_name_en,generic_name_tr,generic_name,brands,allergens,allergens_from_ingredients,allergens_hierarchy,allergens_tags,traces_tags,additives_tags,ingredients_text_tr,ingredients_text,ingredients_text_en,nutriments")
     suspend fun product(@Path("code") code: String): OffResponse
 }
 
@@ -183,8 +194,91 @@ fun match(tag: String, all: List<ECodeEntity>): Pair<String, List<ECodeEntity>> 
     return (if (hit.isEmpty()) UNVERIFIED else "ana") to hit
 }
 
+/* Room 4 -> 5: barcode_products tablosuna üç sütun; eksik alanlı eski önbellek silinir. */
+val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("DELETE FROM barcode_products")
+        listOf("icindekiler", "besin", "izler").forEach {
+            db.execSQL("ALTER TABLE barcode_products ADD COLUMN $it TEXT NOT NULL DEFAULT ''")
+        }
+    }
+}
+
+private fun firstText(vararg s: String?) = s.firstOrNull { !it.isNullOrBlank() }?.trim().orEmpty()
+
+private fun formatNutriments(n: Map<String, Any?>?): String {
+    fun num(k: String) = n?.get(k)?.toString()?.replace(',', '.')?.toDoubleOrNull()
+    fun fmt(v: Double) = java.text.DecimalFormat("0.##", java.text.DecimalFormatSymbols(Locale("tr", "TR"))).format(v)
+    val energy = listOfNotNull(
+        num("energy-kcal_100g")?.let { "${fmt(it)} kcal" },
+        (num("energy-kj_100g") ?: num("energy_100g"))?.let { "${fmt(it)} kJ" }
+    ).joinToString(" / ")
+    val rows = listOf("Yağ" to "fat", "  Doymuş yağ" to "saturated-fat", "Karbonhidrat" to "carbohydrates",
+        "  Şekerler" to "sugars", "Lif" to "fiber", "Protein" to "proteins", "Tuz" to "salt")
+        .mapNotNull { (label, key) -> num("${key}_100g")?.let { "$label: ${fmt(it)} g" } }
+    return (listOfNotNull(energy.takeIf { it.isNotEmpty() }?.let { "Enerji: $it" }) + rows).joinToString("\n")
+}
+
+private val AllergenWords = listOf(
+    "Antep fıstığı" to "antep fisti|pistachio", "Yer fıstığı" to "yer fisti|peanut",
+    "Fındık" to "findi[kg]|hazelnut", "Ceviz" to "(?<!hindistan )(?<!muskat )cevi[zd]|walnut",
+    "Badem" to "badem|almond", "Kaju" to "kaju|cashew",
+    "Süt" to "sut(u|lu)?\\b|peynir ?alti|laktoz|milk\\b", "Soya" to "soya|soy\\b",
+    "Gluten" to "gluten|bugday|arpa\\b|cavdar|yulaf|wheat", "Yumurta" to "yumurta|eggs?\\b", "Susam" to "susam|sesame"
+).map { (name, pattern) -> name to Regex("\\b($pattern)") }
+
+/* İçindekiler metnindeki alerjenler: first = içerik, second = "eser miktarda / içerebilir" cümleleri. */
+fun allergensInText(text: String): Pair<List<String>, List<String>> {
+    val parts = text.split(Regex("[.;!\n]+")).map(::fold)
+        .filterNot { Regex("icermez|yoktur|\\bfree\\b").containsMatchIn(it) }
+    val (traces, main) = parts.partition { Regex("eser|icerebilir|may contain|trace").containsMatchIn(it) }
+    fun find(list: List<String>) = AllergenWords.filter { (_, r) -> list.any(r::containsMatchIn) }.map { it.first }
+    return find(main) to find(traces)
+}
+
+fun allergenSummary(p: BarcodeProductEntity): String {
+    val (inText, traceText) = allergensInText(p.icindekiler)
+    val traces = (p.izler.split(", ").filter { it.isNotBlank() } + traceText).distinct()
+    val lines = listOfNotNull(
+        p.alerjen.takeIf { it.isNotBlank() }?.let { "Open Food Facts kaydı: $it" },
+        inText.takeIf { it.isNotEmpty() }?.let { "İçindekiler metninde: ${it.joinToString(", ")}" },
+        traces.takeIf { it.isNotEmpty() }?.let { "Eser miktarda içerebilir: ${it.joinToString(", ")}" }
+    )
+    return if (lines.isEmpty()) "" else "Dikkat: ambalajdaki alerjen uyarısını esas alın.\n" + lines.joinToString("\n")
+}
+
+data class AdditiveCard(val item: ECodeEntity, val labels: List<String>, val exact: Boolean)
+data class AdditiveResult(val cards: List<AdditiveCard>, val ambiguous: List<Pair<String, List<ECodeEntity>>>, val unverified: List<String>)
+
+/* Aynı kayda ya da tam eşleşen ana koda düşen etiketler tek kartta birleşir. */
+fun groupAdditives(eslesme: String, all: List<ECodeEntity>): AdditiveResult {
+    fun main(s: String) = Regex("e\\d+").find(codeNorm(s))?.value
+    val found = eslesme.lines().filter { it.isNotBlank() }.map { line ->
+        val tag = line.substringBefore('|')
+        tag.substringAfter(':').uppercase(Locale.ROOT) to match(tag, all)
+    }
+    val cards = LinkedHashMap<String, AdditiveCard>()
+    fun put(e: ECodeEntity, label: String, exact: Boolean) {
+        val old = cards[e.kod]
+        cards[e.kod] = AdditiveCard(e, (old?.labels.orEmpty() + label).distinct(), exact || old?.exact == true)
+    }
+    found.filter { it.second.first == "tam" }.forEach { (label, m) -> m.second.forEach { put(it, label, true) } }
+    val ambiguous = mutableListOf<Pair<String, List<ECodeEntity>>>()
+    val unverified = mutableListOf<String>()
+    found.filter { it.second.first != "tam" }.forEach { (label, m) ->
+        val same = cards.values.filter { main(it.item.kod) == main(label) }.map { it.item }
+        when {
+            same.isNotEmpty() -> same.forEach { put(it, label, false) }
+            m.second.isEmpty() -> unverified += label
+            m.second.size == 1 -> put(m.second.first(), label, false)
+            else -> ambiguous += label to m.second
+        }
+    }
+    return AdditiveResult(cards.values.toList(), ambiguous, unverified.distinct())
+}
+
 class Repo(private val ctx: Context) {
-    private val db = Room.databaseBuilder(ctx, Db::class.java, "ekod.db").fallbackToDestructiveMigration().build()
+    private val db = Room.databaseBuilder(ctx, Db::class.java, "ekod.db").addMigrations(MIGRATION_4_5).fallbackToDestructiveMigration().build()
     val dao = db.dao()
     private val api = Retrofit.Builder().baseUrl("https://tr.openfoodfacts.org/")
         .client(OkHttpClient.Builder().callTimeout(6, TimeUnit.SECONDS).addInterceptor {
@@ -217,35 +311,28 @@ class Repo(private val ctx: Context) {
         }
     }
 
+    /* Önbellek 7 gün tazedir; sonrasında ağ denenir, olmazsa eski kayıt döner. */
     suspend fun lookup(barcode: String, all: List<ECodeEntity>): BarcodeProductEntity? {
-        dao.product(barcode)?.let { cached ->
-            val translatedAllergens = translateAllergens(cached.alerjen)
-            val translatedName = translateProductNameFallback(cached.ad)
-            if (translatedAllergens != cached.alerjen || translatedName != cached.ad) {
-                return cached.copy(ad = translatedName, alerjen = translatedAllergens).also { dao.putProduct(it) }
-            }
-            return cached
+        val cached = dao.product(barcode)
+        if (cached != null && System.currentTimeMillis() - cached.cekilme < TimeUnit.DAYS.toMillis(7)) return cached
+        val r = try { api.product(barcode) } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) {
+            if (cached != null) return cached
+            if (e is HttpException && e.code() == 404) return null
+            throw e
         }
-        val r = try { api.product(barcode) } catch (e: HttpException) { if (e.code() == 404) return null else throw e }
-        val p = r.product?.takeIf { r.status != 0 } ?: return null
-        val matches = p.additives_tags.orEmpty().joinToString("\n") { tag ->
+        val p = r.product?.takeIf { r.status != 0 } ?: return cached
+        val matches = p.additives_tags.orEmpty().distinct().joinToString("\n") { tag ->
             val (status, hit) = match(tag, all)
             "$tag|$status|${hit.joinToString(";") { it.kod }}"
         }
-        val rawAllergens = listOfNotNull(p.allergens, p.allergens_from_ingredients).filter { it.isNotBlank() }.joinToString(",")
-        val allergens = translateAllergens(rawAllergens)
-
-        val rawName = listOfNotNull(
-            p.product_name_tr,
-            p.generic_name_tr,
-            p.product_name,
-            p.product_name_en,
-            p.generic_name
-        ).map { it.trim() }.firstOrNull { it.isNotBlank() }.orEmpty()
-
-        val resolvedName = translateProductNameFallback(rawName)
-
-        return BarcodeProductEntity(barcode, resolvedName,
-            p.brands.orEmpty(), allergens, matches, System.currentTimeMillis()).also { dao.putProduct(it) }
+        val allergens = translateAllergens((p.allergens_hierarchy.orEmpty() + p.allergens_tags.orEmpty() +
+            listOfNotNull(p.allergens, p.allergens_from_ingredients)).joinToString(","))
+        val traces = translateAllergens(p.traces_tags.orEmpty().joinToString(","))
+        val name = translateProductNameFallback(firstText(p.product_name_tr, p.generic_name_tr, p.product_name,
+            p.product_name_en, p.generic_name))
+        val ingredients = firstText(p.ingredients_text_tr, p.ingredients_text, p.ingredients_text_en).replace("_", "")
+        return BarcodeProductEntity(barcode, name, p.brands.orEmpty(), allergens, matches, System.currentTimeMillis(),
+            ingredients, formatNutriments(p.nutriments), traces).also { dao.putProduct(it) }
     }
 }
