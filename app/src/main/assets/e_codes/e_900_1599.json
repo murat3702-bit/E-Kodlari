@@ -13,7 +13,7 @@
       "kisa_vade": "Emilmez; düşük etki",
       "uzun_vade": "Köpük kesici limitleri içinde izlenir",
       "alerji_kanserojenlik": "Çok nadir; kanserojen değil",
-      "dosya": "Dimethyl polysiloxane silikon bazlı"
+      "dosya": "Dimethyl polysiloxane; silikon bazlıdır."
     },
     {
       "kod": "E901",
@@ -24,7 +24,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nadir arı ürünü hassasiyeti",
-      "dosya": "Beeswaxes donuklaştırma ajanı, balmumlu meyvelerde kullanılır (bkz ari ürünleri)."
+      "dosya": "Beeswax; donuklaştırma ajanı, balmumlu meyvelerde kullanılır (bkz. arı ürünleri)."
     },
     {
       "kod": "E902",
@@ -46,7 +46,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Carnauba wax Güney Amerika palmiyesinden elde edilir. kozmetikte, mürekkeplerde ve balmumlu meyvelerde kullanılır."
+      "dosya": "Carnauba wax; Güney Amerika palmiyesinden elde edilir. Kozmetikte, mürekkeplerde ve balmumlu meyvelerde kullanılır."
     },
     {
       "kod": "E904",
@@ -57,7 +57,7 @@
       "kisa_vade": "Nadir GI hassasiyet",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Shellac böceklerden elde edilir."
+      "dosya": "Shellac; böceklerden elde edilir."
     },
     {
       "kod": "E905",
@@ -68,7 +68,7 @@
       "kisa_vade": "Yüksek alımda laksatif etki",
       "uzun_vade": "Saflık/MOSH-MOAH kontaminant takibi",
       "alerji_kanserojenlik": "Saflık kontrolü zorunlu",
-      "dosya": "tatlılarda, maya üretiminde, vitamin tabletlerinde, kurutulmuş meyve, şekerleme ve kolali ürünlerde kullanılır"
+      "dosya": "Tatlılarda, maya üretiminde, vitamin tabletlerinde, kurutulmuş meyve, şekerleme ve kolalı ürünlerde kullanılır."
     },
     {
       "kod": "E912",
@@ -90,7 +90,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "plastic based product"
+      "dosya": "Plastik bazlı bir üründür."
     },
     {
       "kod": "E920",
@@ -101,7 +101,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Kaynak kontrolü (hayvansal/vejetaryen)",
-      "dosya": "L-Cystein un isleme ajanı."
+      "dosya": "L-Cysteine; un işleme ajanı."
     },
     {
       "kod": "E927b",
@@ -112,7 +112,7 @@
       "kisa_vade": "Sakızlarda düşük düzey; genelde tolere edilir",
       "uzun_vade": "Kısıtlı kullanım",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Miscellaneous - Compounds used to treat Flour"
+      "dosya": "Unu işlemek için kullanılan bileşiklerdendir."
     },
     {
       "kod": "E938",
@@ -123,7 +123,7 @@
       "kisa_vade": "Ambalaj gazı; sindirim etkisi beklenmez",
       "uzun_vade": "Yok",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Chemical element"
+      "dosya": "Kimyasal bir elementtir."
     },
     {
       "kod": "E939",
@@ -134,7 +134,7 @@
       "kisa_vade": "Ambalaj gazı; sindirim etkisi beklenmez",
       "uzun_vade": "Yok",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Gas"
+      "dosya": "Gaz."
     },
     {
       "kod": "E941",
@@ -145,7 +145,7 @@
       "kisa_vade": "Ambalaj gazı; sindirim etkisi beklenmez",
       "uzun_vade": "Yok",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Gas"
+      "dosya": "Gaz."
     },
     {
       "kod": "E942",
@@ -156,7 +156,7 @@
       "kisa_vade": "Kremalarda itici gaz; sindirim etkisi beklenmez",
       "uzun_vade": "Yok",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Laughing gas"
+      "dosya": "Güldürücü gaz olarak da bilinir."
     },
     {
       "kod": "E943a",
@@ -167,7 +167,7 @@
       "kisa_vade": "Solunumda irritasyon; gıdada iz",
       "uzun_vade": "Kalıntı limitleri kapsamında",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Alkane gas"
+      "dosya": "Alkan grubu bir gazdır."
     },
     {
       "kod": "E943b",
@@ -178,7 +178,7 @@
       "kisa_vade": "Solunumda irritasyon; gıdada iz",
       "uzun_vade": "Kalıntı limitleri kapsamında",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Alkane"
+      "dosya": "Alkan grubundandır."
     },
     {
       "kod": "E944",
@@ -189,7 +189,7 @@
       "kisa_vade": "Solunumda irritasyon; gıdada iz",
       "uzun_vade": "Kalıntı limitleri kapsamında",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Gas"
+      "dosya": "Gaz."
     },
     {
       "kod": "E948",
@@ -211,7 +211,7 @@
       "kisa_vade": "Ambalaj gazı",
       "uzun_vade": "Yok",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Gas"
+      "dosya": "Gaz."
     },
     {
       "kod": "E950",
@@ -222,7 +222,7 @@
       "kisa_vade": "Nadir GI hassasiyet",
       "uzun_vade": "ADI (0-9 mg/kg) ve mikrobiyota tartışmaları",
       "alerji_kanserojenlik": "Doğrudan güçlü kanserojen kanıtı yok",
-      "dosya": "Potassium salt of 6-methyl-1,2,3- oxathiazin-4(3H)-1,2,2-dioxide. yüksek yoğunluklu, kalorisiz tatlandırıcı. sekerden yaklasik olarak 200 kat daha fazla tatlandırır. 1967'de Hoechst AG tarafından keşfedildi. marka olarak \"Sunett\" ismiyle anılır. fırınlanmış yiyecekler, dondurulmuş tatlılar, şekerlemeler, mandıra ürünleri, pastalar, farmasotik olarak ağız hijyeni ve son zamanlarda içeceklerde kullanılmaktadır. gıdalarda geniş bir kullanım için onaylanmamıştir. \"The Center for Science in the Public Interest (CSPI)\" yapay tatlandırıcılar aspartam, sakarin ve asesülfam potasyumu \"en kötü 10 katkı\" listesine dahil etmiştir."
+      "dosya": "Potassium salt of 6-methyl-1,2,3- oxathiazin-4(3H)-1,2,2-dioxide. Yüksek yoğunluklu, kalorisiz tatlandırıcı. Şekerden yaklaşık olarak 200 kat daha fazla tatlandırır. 1967'de Hoechst AG tarafından keşfedildi. Marka olarak \"Sunett\" ismiyle anılır. Fırınlanmış yiyecekler, dondurulmuş tatlılar, şekerlemeler, mandıra ürünleri, pastalar, farmasötik olarak ağız hijyeni ve son zamanlarda içeceklerde kullanılmaktadır. \"The Center for Science in the Public Interest (CSPI)\" yapay tatlandırıcılar aspartam, sakarin ve asesülfam potasyumu \"en kötü 10 katkı\" listesine dahil etmiştir."
     },
     {
       "kod": "E951",
@@ -233,7 +233,7 @@
       "kisa_vade": "Fenilketonüri (PKU) hastalarında fenilalanin uyarısı",
       "uzun_vade": "ADI (0-40 mg/kg) içinde izlenir. WHO/IARC 2023: Grup 2B (insanda sınırlı kanıt). JECFA aynı yıl ADI 0-40 mg/kg değerini korudu.",
       "alerji_kanserojenlik": "Kurumlar arası sınıflandırma farkları/ihtiyat notları",
-      "dosya": "Suni tatlandırıcı, Ticari olarak iki amino asidin, yani L-fenilalanin ve L-aspartik asitin bir araya getirilmesiyle üretilir."
+      "dosya": "Suni tatlandırıcı. Ticari olarak iki amino asidin, yani L-fenilalanin ve L-aspartik asidin bir araya getirilmesiyle üretilir."
     },
     {
       "kod": "E952",
@@ -255,7 +255,7 @@
       "kisa_vade": "Gaz, şişkinlik, laksatif etki",
       "uzun_vade": "Düşük glisemik etki; IBS tetikleyebilir",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "A sweetener, it is Halal certified from a German company, it is Halal in USA."
+      "dosya": "Tatlandırıcıdır."
     },
     {
       "kod": "E954",
@@ -266,7 +266,7 @@
       "kisa_vade": "Metalik tat; nadir hassasiyet",
       "uzun_vade": "ADI sınırları içinde izlenir. EFSA 2024: ADI 9 mg/kg/gün (serbest imid). IARC: Grup 3 (sınıflandırılamaz).",
       "alerji_kanserojenlik": "Sülfonamid duyarlılığı; güncel kanser kanıtı zayıf",
-      "dosya": "Suni tatlandırıcı, Birçok farklı yöntemle üretilmiştir"
+      "dosya": "Suni tatlandırıcı. Birçok farklı yöntemle üretilmiştir."
     },
     {
       "kod": "E955",
@@ -288,7 +288,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nadir protein alerjisi",
-      "dosya": "Suni tatlandırıcı, tropikal thaumococcus danielli ağacından elde edilen bir protein. şarap, ekmek ve meyvelerin tatlandirilmasinda kullanılır"
+      "dosya": "Suni tatlandırıcı, tropikal Thaumatococcus daniellii ağacından elde edilen bir protein. Şarap, ekmek ve meyvelerin tatlandırılmasında kullanılır."
     },
     {
       "kod": "E959",
@@ -354,7 +354,7 @@
       "kisa_vade": "Gaz, kramp, ozmotik ishal",
       "uzun_vade": "IBS tetikleyebilir",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Nem tutucu. Birçok farklı kaynaktan elde edilen nişastalardan türetilir ve enzimler ve su tarafından parçalanarak glikoz, oligosakkaritler, ardından maltitol ve sorbitol gelir (E420). Şekerleme, kurutulmuş meyve ve düşük enerjili gıdalarda kullanılır."
+      "dosya": "Nem tutucu. Birçok farklı kaynaktan elde edilen nişastalardan türetilir ve enzimler ve su ile parçalanarak glikoz ve oligosakkaritlere, ardından maltitol ve sorbitole (E420) dönüştürülür. Şekerleme, kurutulmuş meyve ve düşük enerjili gıdalarda kullanılır."
     },
     {
       "kod": "E966",
@@ -376,7 +376,7 @@
       "kisa_vade": "Yüksek alımda gaz/ishal",
       "uzun_vade": "Diş çürüğüne karşı koruyucu; evcil hayvanlar için toksik",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Nem tutucu. ahududu, erik, kıvırcık ve hindibada bulunur, ticari amaçla kağıt hamurundan üretilir. düşük enerjili gıdalar, karbohidratlandırılmış tatlılar, dondurma ve reçellerde kullanılır"
+      "dosya": "Nem tutucu. Ahududu, erik, kıvırcık ve hindibada bulunur, ticari amaçla kağıt hamurundan üretilir. Düşük enerjili gıdalar, gazlı tatlı içecekler, dondurma ve reçellerde kullanılır."
     },
     {
       "kod": "E968",
@@ -398,7 +398,7 @@
       "kisa_vade": "Yüksek dozda GI irritasyon",
       "uzun_vade": "Köpürtücü limitleri içinde izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Köpük ajanı, emülgatör, doğal nemlendirici. Sabun kabuğu ağacı ancak özü alkol ile ekstrakte edilir. bira ve sodada kullanılır. ciltteki yağsızlığı azalttığı ve iyileşmeyi geliştirdiği bilinir"
+      "dosya": "Köpük ajanı, emülgatör, doğal nemlendirici. Sabun kabuğu ağacının özü alkol ile ekstrakte edilir. Bira ve sodada kullanılır. Ciltteki yağsızlığı azalttığı ve iyileşmeyi geliştirdiği bilinir."
     },
     {
       "kod": "E1100",
@@ -475,7 +475,7 @@
       "kisa_vade": "Emilmez; düşük etki",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Dağıtma ajanı, tablet kaplayıcı. suni tatlandırıcılarda kullanılır"
+      "dosya": "Dağıtma ajanı, tablet kaplayıcı. Suni tatlandırıcılarda kullanılır."
     },
     {
       "kod": "E1202",
@@ -486,7 +486,7 @@
       "kisa_vade": "Emilmez; düşük etki",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Şarap ve bira için (fenolik bileşimleri ayırıp çıkararak) berraklastirma ajanı, renk stabilizörü"
+      "dosya": "Şarap ve bira için (fenolik bileşimleri ayırıp çıkararak) berraklaştırma ajanı, renk stabilizörü."
     },
     {
       "kod": "E1204",
@@ -519,7 +519,7 @@
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nişasta kaynağı kontrolü",
-      "dosya": "Doğal nişastanın sodyum hipoklorit ile işlenmesiyle üretilir"
+      "dosya": "Doğal nişastanın sodyum hipoklorit ile işlenmesiyle üretilir."
     },
     {
       "kod": "E1410",
@@ -541,7 +541,7 @@
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Toplam fosfat yükü takibi",
       "alerji_kanserojenlik": "Nişasta kaynağı kontrolü",
-      "dosya": "Doğal nişastanın sodyum trimetafosfat veya fosfor oksiklorür ile esterleştirilmesiyle üretilir"
+      "dosya": "Doğal nişastanın sodyum trimetafosfat veya fosfor oksiklorür ile esterleştirilmesiyle üretilir."
     },
     {
       "kod": "E1413",
@@ -552,7 +552,7 @@
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Toplam fosfat yükü takibi",
       "alerji_kanserojenlik": "Nişasta kaynağı kontrolü",
-      "dosya": "Doğal nişastanın fosfat ile esterleştirilmesiyle üretilir ve bir 'tek ikameli grup' fosfat ile ikili olarak stabilize edilir"
+      "dosya": "Doğal nişastanın fosfat ile esterleştirilmesiyle üretilir ve bir 'tek ikameli grup' fosfat ile ikili olarak stabilize edilir."
     },
     {
       "kod": "E1414",
@@ -563,24 +563,24 @@
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Toplam fosfat yükü takibi",
       "alerji_kanserojenlik": "Nişasta kaynağı kontrolü",
-      "dosya": "Doğal nişastanın sodyum trimetafosfat veya fosfor oksiklorür ile esterleştirilmesiyle üretilir ve bir 'monosübstitüent grubu' asetat ile stabilize edilir"
+      "dosya": "Doğal nişastanın sodyum trimetafosfat veya fosfor oksiklorür ile esterleştirilmesiyle üretilir ve bir 'monosübstitüent grubu' asetat ile stabilize edilir."
     },
     {
       "kod": "E1420",
       "ad": "Asetillendirilmiş Nişasta",
       "mevzuat": "",
-      "islev": "Kıvam arttırıcı, Stabilizör",
+      "islev": "Kıvam artırıcı, Stabilizör",
       "kaynak": "Modifiye nişasta",
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nişasta kaynağı kontrolü",
-      "dosya": "Doğal nişastanın, adipik ve asetik anhidritten oluşan karışık bir anhidrit ile esterleştirilmesiyle üretilir ve bir 'monosübstitüent grubu' asetat ile stabilize edilir"
+      "dosya": "Doğal nişastanın, adipik ve asetik anhidritten oluşan karışık bir anhidrit ile esterleştirilmesiyle üretilir ve bir 'monosübstitüent grubu' asetat ile stabilize edilir."
     },
     {
       "kod": "E1422",
       "ad": "Asetillendirilmiş Dinişasta Adipat",
       "mevzuat": "",
-      "islev": "Kıvam arttırıcı, Stabilizör",
+      "islev": "Kıvam artırıcı, Stabilizör",
       "kaynak": "Modifiye nişasta",
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Düşük risk",
@@ -596,24 +596,24 @@
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nişasta kaynağı kontrolü",
-      "dosya": "Doğal nişastanın hidroksipropil grubu ile işlenmesiyle üretilir"
+      "dosya": "Doğal nişastanın hidroksipropil grubu ile işlenmesiyle üretilir."
     },
     {
       "kod": "E1442",
       "ad": "Hidroksipropil Dinişasta Fosfat",
       "mevzuat": "",
-      "islev": "Kıvam arttırıcı, Stabilizör",
+      "islev": "Kıvam artırıcı, Stabilizör",
       "kaynak": "Modifiye nişasta",
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Toplam fosfat yükü takibi",
       "alerji_kanserojenlik": "Nişasta kaynağı kontrolü",
-      "dosya": "Doğal nişastanın fosfat ile esterleştirilmesiyle üretilir ve bir mono ikameli hidroksil grubu ile stabilize edilir"
+      "dosya": "Doğal nişastanın fosfat ile esterleştirilmesiyle üretilir ve bir mono ikameli hidroksil grubu ile stabilize edilir."
     },
     {
       "kod": "E1450",
       "ad": "Nişasta Sodyum Oktenil Süksinat",
       "mevzuat": "",
-      "islev": "Emülgatör, Kıvam arttırıcı",
+      "islev": "Emülgatör, Kıvam artırıcı",
       "kaynak": "Modifiye nişasta",
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Düşük risk",
@@ -629,7 +629,7 @@
       "kisa_vade": "Aşırı alımda gaz/şişkinlik",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nişasta kaynağı kontrolü",
-      "dosya": "Chemically modified starch"
+      "dosya": "Chemically modified starch."
     },
     {
       "kod": "E1452",
@@ -651,7 +651,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Triethyl acetate vücutta kısmen alkole dönüşür"
+      "dosya": "Triethyl citrate vücutta kısmen alkole dönüşür."
     },
     {
       "kod": "E1517",
@@ -662,7 +662,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Glycerol acetates glycerol'den elde edilen nem tutucu ve çözücü. Amerika'da taze meyveleri kaplamak için kullanılır"
+      "dosya": "Glycerol acetates; gliserolden elde edilen nem tutucu ve çözücü. Amerika'da taze meyveleri kaplamak için kullanılır."
     },
     {
       "kod": "E1518",
@@ -673,7 +673,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Glycerol acetates glycerol'den elde edilen nem tutucu ve çözücü. Amerika'da taze meyveleri kaplamak için kullanılır"
+      "dosya": "Glycerol acetates; gliserolden elde edilen nem tutucu ve çözücü. Amerika'da taze meyveleri kaplamak için kullanılır."
     },
     {
       "kod": "E1520",
@@ -684,7 +684,7 @@
       "kisa_vade": "Yüksek dozda irritasyon/hassasiyet",
       "uzun_vade": "ADI sınırları içinde izlenir",
       "alerji_kanserojenlik": "Nadir kontakt duyarlılık",
-      "dosya": "Propylene glycol nem tutucu, nemlendirme ve dağıtma ajanı, petrol bazlı. gliserine benzer tadı çocuk ilaçlarında onu popüler yapmıştır. tropikal krem ve merhem, kozmetik ve saç bakim ürünlerinde kullanılır."
+      "dosya": "Propylene glycol; nem tutucu, nemlendirme ve dağıtma ajanı, petrol bazlı. Gliserine benzer tadı çocuk ilaçlarında onu popüler yapmıştır. Topikal krem ve merhem, kozmetik ve saç bakım ürünlerinde kullanılır."
     },
     {
       "kod": "E1521",
@@ -706,7 +706,7 @@
       "kisa_vade": "Genellikle iyi tolere edilir; yüksek alımda tat/sindirim hassasiyeti",
       "uzun_vade": "EFSA 2024 steviol glikozit değerlendirmesi (4 mg/kg/gün ADI) kapsamında izlenir",
       "alerji_kanserojenlik": "Genotoksik veya kanserojen değil",
-      "dosya": "Steviol glycosides from fermentation; düşük kalorili/şekersiz ürünlerde kullanılır."
+      "dosya": "Fermantasyonla elde edilen steviol glikozitleridir; düşük kalorili/şekersiz ürünlerde kullanılır."
     }
   ]
 }

@@ -13,7 +13,7 @@
       "kisa_vade": "Yüksek dozda mide ekşimesi veya ishal",
       "uzun_vade": "Düşük risk (ADI sınırı belirlenmemiş)",
       "alerji_kanserojenlik": "Çok nadir; kanserojen değil",
-      "dosya": "Birçok meyve ve sebzede doğal olarak bulunur. Glikozun sorbitole hidrojenasyonundan ve bunun sonunda askorbik aside dönüştürülmesinden sentezlenebilir. Ayrıca fermantasyon yoluyla biyolojik olarak sentezlenebilir. et, kahvaltı tahılları, dondurulmuş balık ve şaraba eklenir"
+      "dosya": "Birçok meyve ve sebzede doğal olarak bulunur. Glikozun sorbitole hidrojenlenmesi ve ardından askorbik aside dönüştürülmesiyle sentezlenebilir. Ayrıca fermantasyon yoluyla biyolojik olarak sentezlenebilir. Et, kahvaltı tahılları, dondurulmuş balık ve şaraba eklenir."
     },
     {
       "kod": "E301",
@@ -24,7 +24,7 @@
       "kisa_vade": "Yüksek dozda GI rahatsızlık",
       "uzun_vade": "Sodyum yükü dışında düşük risk",
       "alerji_kanserojenlik": "Çok nadir; kanserojen değil",
-      "dosya": "Sodium ascorbate C vitamini'nin sodyum tuzu"
+      "dosya": "Sodium ascorbate; C vitamininin sodyum tuzu."
     },
     {
       "kod": "E302",
@@ -35,7 +35,7 @@
       "kisa_vade": "Yüksek dozda GI rahatsızlık",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Çok nadir; kanserojen değil",
-      "dosya": "Calcium ascorbate C vitamini'nin kalsiyum tuzu, 'kalsiyum aksalat' taslarınin olusumunu arttirabilir"
+      "dosya": "Calcium ascorbate; C vitamininin kalsiyum tuzudur. 'kalsiyum oksalat' taşlarının oluşumunu artırabilir."
     },
     {
       "kod": "E304",
@@ -46,7 +46,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Çok nadir; kanserojen değil",
-      "dosya": "Ascorbyl palmitate, Ascorbyl stearate askorbik asitin yağlı esteri, fonksiyonları E300 ile aynı"
+      "dosya": "Ascorbyl palmitate, Ascorbyl stearate; askorbik asidin yağlı esteridir, işlevleri E300 ile aynıdır."
     },
     {
       "kod": "E306",
@@ -57,7 +57,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Grup ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Kaynak yağa bağlı nadir alerji",
-      "dosya": "Tocopherols, alpha-,gamma-,delta- 'E vitamini'. soya, buğday, pirinç, pamuk tohumu, mışir gibi birçok sebzenin yağinda bulunur. doku yağları ve yağ asitlerinde antioksidan olarak çalışır, A vitamini oksidasyonunu önler. margarin ve salata soslarında kullanılır"
+      "dosya": "Tocopherols, alpha-, gamma-, delta- 'E vitamini'. Soya, buğday, pirinç, pamuk tohumu, mısır gibi birçok bitkinin yağında bulunur. Doku yağları ve yağ asitlerinde antioksidan olarak çalışır, A vitamini oksidasyonunu önler. Margarin ve salata soslarında kullanılır."
     },
     {
       "kod": "E307",
@@ -68,7 +68,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Grup ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Tocopherols, alpha-,gamma-,delta- 'E vitamini'. soya, buğday, pirinç, pamuk tohumu, mışir gibi birçok sebzenin yağinda bulunur. doku yağları ve yağ asitlerinde antioksidan olarak çalışır, A vitamini oksidasyonunu önler. margarin ve salata soslarında kullanılır"
+      "dosya": "Tocopherols, alpha-, gamma-, delta- 'E vitamini'. Soya, buğday, pirinç, pamuk tohumu, mısır gibi birçok bitkinin yağında bulunur. Doku yağları ve yağ asitlerinde antioksidan olarak çalışır, A vitamini oksidasyonunu önler. Margarin ve salata soslarında kullanılır."
     },
     {
       "kod": "E308",
@@ -79,7 +79,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Grup ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Tocopherols, alpha-,gamma-,delta- 'E vitamini'. soya, buğday, pirinç, pamuk tohumu, mışir gibi birçok sebzenin yağinda bulunur. doku yağları ve yağ asitlerinde antioksidan olarak çalışır, A vitamini oksidasyonunu önler. margarin ve salata soslarında kullanılır"
+      "dosya": "Tocopherols, alpha-, gamma-, delta- 'E vitamini'. Soya, buğday, pirinç, pamuk tohumu, mısır gibi birçok bitkinin yağında bulunur. Doku yağları ve yağ asitlerinde antioksidan olarak çalışır, A vitamini oksidasyonunu önler. Margarin ve salata soslarında kullanılır."
     },
     {
       "kod": "E309",
@@ -90,7 +90,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Grup ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Tocopherols, alpha-,gamma-,delta- 'E vitamini'. soya, buğday, pirinç, pamuk tohumu, mışir gibi birçok sebzenin yağinda bulunur. doku yağları ve yağ asitlerinde antioksidan olarak çalışır, A vitamini oksidasyonunu önler. margarin ve salata soslarında kullanılır"
+      "dosya": "Tocopherols, alpha-, gamma-, delta- 'E vitamini'. Soya, buğday, pirinç, pamuk tohumu, mısır gibi birçok bitkinin yağında bulunur. Doku yağları ve yağ asitlerinde antioksidan olarak çalışır, A vitamini oksidasyonunu önler. Margarin ve salata soslarında kullanılır."
     },
     {
       "kod": "E310",
@@ -101,7 +101,7 @@
       "kisa_vade": "Nadir kontakt/oral hassasiyet",
       "uzun_vade": "Düşük ADI sınırları içinde izlenir",
       "alerji_kanserojenlik": "Fenolik duyarlılık; doğrudan kanserojen değil",
-      "dosya": "Propyl gallate yağlı maddelerdeki eksimeyi önlemek için kullanılır. fındık kesesinden saglanır."
+      "dosya": "Propyl gallate yağlı maddelerdeki ekşimeyi önlemek için kullanılır. Meşe mazısından sağlanır."
     },
     {
       "kod": "E315",
@@ -112,7 +112,7 @@
       "kisa_vade": "C vitamini aktivitesi düşük; genelde tolere edilir",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Çok nadir",
-      "dosya": "Erythorbic Acid is Isomeric molecule of Ascorbic Acid obtained from vegetable based sucrose."
+      "dosya": "Erythorbic acid; askorbik asidin bitkisel kaynaklı sakarozdan elde edilen izomeridir."
     },
     {
       "kod": "E316",
@@ -123,7 +123,7 @@
       "kisa_vade": "Genelde tolere edilir",
       "uzun_vade": "Sodyum yükü takibi",
       "alerji_kanserojenlik": "Çok nadir",
-      "dosya": "Chemical"
+      "dosya": "Kimyasal yolla üretilir."
     },
     {
       "kod": "E319",
@@ -134,7 +134,7 @@
       "kisa_vade": "Yüksek dozda bulantı/hassasiyet",
       "uzun_vade": "Hayvan verisi ve ADI sınırları yakından izlenir",
       "alerji_kanserojenlik": "Nadir; kısıtlı kullanım",
-      "dosya": "Tert-ButylHydroQuinone (TBHQ) petrol kökenli."
+      "dosya": "Tert-ButylHydroQuinone (TBHQ); petrol kökenlidir."
     },
     {
       "kod": "E320",
@@ -145,7 +145,7 @@
       "kisa_vade": "Nadir duyarlılık",
       "uzun_vade": "Endokrin ve metabolik tartışmalar; sıkı limit",
       "alerji_kanserojenlik": "Deneysel/sınırlı kanserojenlik tartışması",
-      "dosya": "Butylated hydroxy-anisole (BHA) petrol kökenli. oksidasyon yüzünden bozulmayı geciktirir."
+      "dosya": "Butylated hydroxy-anisole (BHA); petrol kökenlidir. Oksidasyon yüzünden bozulmayı geciktirir."
     },
     {
       "kod": "E321",
@@ -156,7 +156,7 @@
       "kisa_vade": "Nadir duyarlılık",
       "uzun_vade": "Karaciğer/tiroid ve ADI tartışmaları",
       "alerji_kanserojenlik": "Nadir; kullanım sınırları izlenir",
-      "dosya": "Butylated hydroxy-toluene (BHT) petrol kökenli. bkz E320"
+      "dosya": "Butylated hydroxy-toluene (BHT); petrol kökenlidir. Bkz. E320."
     },
     {
       "kod": "E322",
@@ -167,7 +167,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Soya veya yumurta alerjeni kontrolü gerekir",
-      "dosya": "Lecithin soya fasulyesi, yumurta sarısı, yer fıstığı, mısır veya hayvani kaynaklardan elde edilen emülgator. margarin, çikolata, mayonez ve süt tozunda yağların bileşimini sağlamak için kullanılır. bitkisel tipi tercih edilmelidir"
+      "dosya": "Lecithin; soya fasulyesi, yumurta sarısı, yer fıstığı, mısır veya hayvani kaynaklardan elde edilen emülgatör. Margarin, çikolata, mayonez ve süt tozunda yağların bileşimini sağlamak için kullanılır. Bitkisel tipi tercih edilmelidir."
     },
     {
       "kod": "E325",
@@ -178,7 +178,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Sodyum yükü takibi",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Sodium lactate sütten elde edilir (laktik asit)."
+      "dosya": "Sodium lactate; sütten elde edilir (laktik asit)."
     },
     {
       "kod": "E326",
@@ -189,7 +189,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Böbrek hassasiyetinde potasyum yükü",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Potassium lactate bkz E325"
+      "dosya": "Potassium lactate bkz. E325."
     },
     {
       "kod": "E327",
@@ -200,7 +200,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Calcium lactate bkz E325"
+      "dosya": "Calcium lactate bkz. E325."
     },
     {
       "kod": "E330",
@@ -211,7 +211,7 @@
       "kisa_vade": "Yüksek miktarda diş minesi aşınması veya mide yanması",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Çok nadir",
-      "dosya": "Pekmezin Aspergillus niger mantar suşları ile fermantasyonu ile ticari olarak hazırlanır. Ananas yan ürünlerinden ve düşük kaliteli limonlardan da izole edilebilir."
+      "dosya": "Melasın Aspergillus niger mantar suşları ile fermantasyonu ile ticari olarak hazırlanır. Ananas yan ürünlerinden ve düşük kaliteli limonlardan da izole edilebilir."
     },
     {
       "kod": "E331",
@@ -222,7 +222,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Sodyum yükü takibi",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Sitrik asidin sodyum tuzu (E330)"
+      "dosya": "Sitrik asidin sodyum tuzu (E330)."
     },
     {
       "kod": "E332",
@@ -233,7 +233,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Böbrek yetmezliğinde potasyum takibi",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Sitrik asidin potasyum tuzu (E330)"
+      "dosya": "Sitrik asidin potasyum tuzu (E330)."
     },
     {
       "kod": "E333",
@@ -244,7 +244,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Sitrik asidin kalsiyum tuzu (E330)"
+      "dosya": "Sitrik asidin kalsiyum tuzu (E330)."
     },
     {
       "kod": "E334",
@@ -255,7 +255,7 @@
       "kisa_vade": "Yüksek dozda GI rahatsızlık",
       "uzun_vade": "Grup ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Ticari olarak temin edilebilen çoğu tartarik asit, geniş endüstrinin bir yan ürünü olarak üretilir. Demirhindi hamurundan da elde edilebilir"
+      "dosya": "Ticari olarak temin edilebilen çoğu tartarik asit, şarap endüstrisinin bir yan ürünü olarak üretilir. Demirhindi hamurundan da elde edilebilir."
     },
     {
       "kod": "E335",
@@ -266,7 +266,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Sodyum ve grup ADI takibi",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Tartarik asidin sodyum tuzu (E334)"
+      "dosya": "Tartarik asidin sodyum tuzu (E334)."
     },
     {
       "kod": "E336",
@@ -277,7 +277,7 @@
       "kisa_vade": "Yüksek dozda laksatif etki",
       "uzun_vade": "Potasyum ve grup ADI takibi",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Şarap endüstrisinin yan ürünü"
+      "dosya": "Şarap endüstrisinin yan ürünü."
     },
     {
       "kod": "E337",
@@ -288,7 +288,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Elektrolit ve grup ADI takibi",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Tartarik asit türevi (E334)"
+      "dosya": "Tartarik asit türevi (E334)."
     },
     {
       "kod": "E338",
@@ -299,7 +299,7 @@
       "kisa_vade": "Asidik içeceklerde diş erozyonu",
       "uzun_vade": "Kemik mineral dengesi ve toplam fosfat yükü",
       "alerji_kanserojenlik": "Doğrudan kanserojen değil",
-      "dosya": "Phosphoric acid gıda asidi. fosfattan elde edilir. peynir ürünlerinde kullanılır."
+      "dosya": "Phosphoric acid; gıda asididir. Fosfattan elde edilir. Peynir ürünlerinde kullanılır."
     },
     {
       "kod": "E339",
@@ -310,7 +310,7 @@
       "kisa_vade": "Yüksek alımda GI rahatsızlık",
       "uzun_vade": "Böbrek, damar ve kemik fosfat yükü",
       "alerji_kanserojenlik": "Doğrudan kanserojen değil",
-      "dosya": "mineral tuz. eczacılıkta müshil olarak, tekstil boyamada sabitleme ajanı olarak kullanılır."
+      "dosya": "Mineral tuz. Eczacılıkta müshil olarak, tekstil boyamada sabitleme ajanı olarak kullanılır."
     },
     {
       "kod": "E340",
@@ -332,7 +332,7 @@
       "kisa_vade": "Yüksek alımda GI rahatsızlık",
       "uzun_vade": "Toplam fosfat yükü takibi",
       "alerji_kanserojenlik": "Doğrudan kanserojen değil",
-      "dosya": "Mineral tuz. kaya ve kemikte bulunur. eczacılıkta antaşıt ve emaye üretiminde parlatıcı olarak kullanılır"
+      "dosya": "Mineral tuz. Kaya ve kemikte bulunur. Eczacılıkta antasit ve emaye üretiminde parlatıcı olarak kullanılır."
     },
     {
       "kod": "E350",
@@ -376,7 +376,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Grup ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Tartarik asitten hazırlanmıştır (E334) Birçok ülkede şarap yapımının yan ürünüdür, ancak ABD ve Kanada'da Tartrate veya Tartarik asit fermente edilmemiş ezilmiş üzümlerden yapılır."
+      "dosya": "Tartarik asitten hazırlanmıştır (E334). Birçok ülkede şarap yapımının yan ürünüdür, ancak ABD ve Kanada'da Tartrate veya Tartarik asit fermente edilmemiş ezilmiş üzümlerden yapılır."
     },
     {
       "kod": "E354",
@@ -387,7 +387,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Grup ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Tartarik asitten hazırlanmıştır (E334) Birçok ülkede şarap yapımının yan ürünüdür, ancak ABD ve Kanada'da Tartrate veya Tartarik asit fermente edilmemiş ezilmiş üzümlerden yapılır."
+      "dosya": "Tartarik asitten hazırlanmıştır (E334). Birçok ülkede şarap yapımının yan ürünüdür, ancak ABD ve Kanada'da Tartrate veya Tartarik asit fermente edilmemiş ezilmiş üzümlerden yapılır."
     },
     {
       "kod": "E355",
@@ -398,7 +398,7 @@
       "kisa_vade": "Yüksek dozda GI irritasyon",
       "uzun_vade": "ADI sınırları içinde izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Adipic acid kök adipozda (bir nevi hayvani yağ) bulunan gıda asidi"
+      "dosya": "Adipic acid; doğada pancar suyunda bulunan, gıdada kullanılmak üzere sentetik olarak üretilen bir gıda asididir."
     },
     {
       "kod": "E363",
@@ -409,7 +409,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Ticari olarak asetik asitten hazırlanmıştır (E260)"
+      "dosya": "Ticari olarak asetik asitten hazırlanmıştır (E260)."
     },
     {
       "kod": "E380",
@@ -420,7 +420,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Sitrik asidin amonyum tuzu (E330). Karaciğer ve pankreas fonksiyonlarına müdahale edebilir"
+      "dosya": "Sitrik asidin amonyum tuzu (E330). Karaciğer ve pankreas fonksiyonlarına müdahale edebilir."
     },
     {
       "kod": "E385",
@@ -431,7 +431,7 @@
       "kisa_vade": "Nadir GI hassasiyet",
       "uzun_vade": "Mineral bağlama/ADI sınırları takibi",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Calcium dişodium EDTA"
+      "dosya": "Calcium disodium EDTA."
     },
     {
       "kod": "E345(i)",

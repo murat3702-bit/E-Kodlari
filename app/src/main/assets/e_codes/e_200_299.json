@@ -13,7 +13,7 @@
       "kisa_vade": "Nadir cilt veya mukoza hassasiyeti",
       "uzun_vade": "Sorbat grubu ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Nadir kontakt duyarlılık; kanserojen değil",
-      "dosya": "Sorbic acid. Doğal yolla etli ve zarlı kabuksuz meyvelerden, sentetik olarak da ketenden elde edilir. deri tahrişi yapabilir"
+      "dosya": "Sorbic acid. Doğal yolla etli ve zarlı, kabuksuz meyvelerden, sentetik olarak da keten (ketene, C₂H₂O) gazından elde edilir. Deri tahrişi yapabilir."
     },
     {
       "kod": "E202",
@@ -46,7 +46,7 @@
       "kisa_vade": "Astım ve ürtiker duyarlılığında tetikleyici olabilir",
       "uzun_vade": "Askorbik asit ve asidik ortamda benzen oluşum riski",
       "alerji_kanserojenlik": "Benzoat hassasiyeti; doğrudan kanserojen değil",
-      "dosya": "Benzoic acid benzoin çiçeği, phenlycarboxylic acid, carboxybenzene olarak da bilinir. Asya'da bulunan 'Benzoin' ağacından sızan reçineden elde edilir. alkollü içecek, fırınlı mamuller, peynir, çiklet, çesni, dondurulmuş mandıra ürünleri, yumuşak tatlı ve likör üretiminde, kozmetik ürünlerde, eczacılıkta öksürüge karşı antiseptik ve mantara karşı merhem yapımında kullanılır."
+      "dosya": "Benzoic acid; benzoin çiçeği, phenylcarboxylic acid veya carboxybenzene olarak da bilinir. Asya'da bulunan 'Benzoin' ağacından sızan reçineden elde edilir. Alkollü içecek, fırınlı mamuller, peynir, çiklet, çeşni, dondurulmuş mandıra ürünleri, yumuşak tatlı ve likör üretiminde, kozmetik ürünlerde, eczacılıkta öksürüğe karşı antiseptik ve mantara karşı merhem yapımında kullanılır."
     },
     {
       "kod": "E211",
@@ -57,7 +57,7 @@
       "kisa_vade": "Hassas bireylerde kurdeşen/astım tetiklenmesi",
       "uzun_vade": "C vitamini/asit etkileşimi ve ADI takibi",
       "alerji_kanserojenlik": "Benzoat hassasiyeti; yan reaksiyon kontrol edilir",
-      "dosya": "Sodium benzoate antiseptik, düşük kalitede gıda koruyucu ve tat değiştirici. portakal sularında yüksek miktarda bulunur (250ml'de 25mg), süt ve et ürünleri, çeşniler, fırınlı mamuller ve şaplı sekerlerde, ağız yoluyla alınan bir çok ilaçta (Actifed, Phenergan and Tylenol gibi) kullanılır."
+      "dosya": "Sodium benzoate; antiseptik, düşük kalitede gıda koruyucu ve tat değiştirici. Portakal sularında yüksek miktarda bulunur (250 ml'de 25 mg), ayrıca süt ve et ürünleri, çeşniler, fırınlı mamuller ve şaplı şekerlerde, ağız yoluyla alınan birçok ilaçta (Actifed, Phenergan ve Tylenol gibi) kullanılır."
     },
     {
       "kod": "E212",
@@ -68,7 +68,7 @@
       "kisa_vade": "E211 ile benzer duyarlılık profili",
       "uzun_vade": "Benzoat grubu ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Benzoat hassasiyeti",
-      "dosya": "Asya'da bulunan 'Benzoin' ağacından sızan reçineden elde edilir. alkollü içecek, fırınlı mamuller, peynir, çiklet, çesni, dondurulmuş mandıra ürünleri, yumuşak tatlı ve likör üretiminde, kozmetik ürünlerde, eczacılıkta öksürüge karşı antiseptik ve mantara karşı merhem yapımında kullanılır."
+      "dosya": "Asya'da bulunan 'Benzoin' ağacından sızan reçineden elde edilir. Alkollü içecek, fırınlı mamuller, peynir, çiklet, çeşni, dondurulmuş mandıra ürünleri, yumuşak tatlı ve likör üretiminde, kozmetik ürünlerde, eczacılıkta öksürüğe karşı antiseptik ve mantara karşı merhem yapımında kullanılır."
     },
     {
       "kod": "E213",
@@ -79,7 +79,7 @@
       "kisa_vade": "E211 ile benzer duyarlılık profili",
       "uzun_vade": "Benzoat grubu ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Benzoat hassasiyeti",
-      "dosya": "Calcium benzoate Asya'da bulunan 'Benzoin' ağacından sızan reçineden elde edilir. alkollü içecek, fırınlı mamuller, peynir, çiklet, çesni, dondurulmuş mandıra ürünleri, yumuşak tatlı ve likör üretiminde, kozmetik ürünlerde, eczacılıkta öksürüge karşı antiseptik ve mantara karşı merhem yapımında kullanılır."
+      "dosya": "Calcium benzoate. Asya'da bulunan 'Benzoin' ağacından sızan reçineden elde edilir. Alkollü içecek, fırınlı mamuller, peynir, çiklet, çeşni, dondurulmuş mandıra ürünleri, yumuşak tatlı ve likör üretiminde, kozmetik ürünlerde, eczacılıkta öksürüğe karşı antiseptik ve mantara karşı merhem yapımında kullanılır."
     },
     {
       "kod": "E214",
@@ -101,7 +101,7 @@
       "kisa_vade": "Nadir alerjik reaksiyon",
       "uzun_vade": "Paraben kısıtlamaları kapsamında izlenir",
       "alerji_kanserojenlik": "Paraben hassasiyeti",
-      "dosya": "Benzoik asitten üretilmiştir (E210)"
+      "dosya": "Benzoik asitten üretilmiştir (E210)."
     },
     {
       "kod": "E218",
@@ -112,7 +112,7 @@
       "kisa_vade": "Nadir alerjik reaksiyon",
       "uzun_vade": "Paraben tartışmaları ve mevzuat kontrolü",
       "alerji_kanserojenlik": "Paraben hassasiyeti",
-      "dosya": "Methyl p-hydroxybenzoate"
+      "dosya": "Methyl p-hydroxybenzoate."
     },
     {
       "kod": "E219",
@@ -123,7 +123,7 @@
       "kisa_vade": "Nadir alerjik reaksiyon",
       "uzun_vade": "Paraben tartışmaları ve mevzuat kontrolü",
       "alerji_kanserojenlik": "Paraben hassasiyeti",
-      "dosya": "Sodium methyl p-hydroxybenzoate"
+      "dosya": "Sodium methyl p-hydroxybenzoate."
     },
     {
       "kod": "E220",
@@ -134,7 +134,7 @@
       "kisa_vade": "Astımda bronkospazm, baş ağrısı, sülfit tepkisi",
       "uzun_vade": "EFSA 2022: geçici grup ADI geri çekildi (toksisite verisi yetersiz); yüksek tüketenler için güvenlik endişesi var",
       "alerji_kanserojenlik": "Yüksek sülfit duyarlılığı; doğrudan kanserojen değil",
-      "dosya": "Sulphur dioxide kömür katranından saplanır, sülfür ve alçıtaşının yanması ile üretilir. tipik ürünler bira, hafif içecekler, kurutulmuş meyveler, meyve suyu, likör, şarap, sirke ve patates ürünleridir"
+      "dosya": "Sulphur dioxide kömür katranından sağlanır; sülfür ve alçıtaşının yakılmasıyla üretilir. Tipik ürünler bira, hafif içecekler, kurutulmuş meyveler, meyve suyu, likör, şarap, sirke ve patates ürünleridir."
     },
     {
       "kod": "E221",
@@ -145,7 +145,7 @@
       "kisa_vade": "Sülfit duyarlılığında solunum/cilt tepkisi",
       "uzun_vade": "EFSA 2022: geçici grup ADI geri çekildi (toksisite verisi yetersiz); yüksek tüketenler için güvenlik endişesi var",
       "alerji_kanserojenlik": "Sülfit hassasiyeti",
-      "dosya": "Sodium sulphite taze portakal suyunda kullanılan berraklaştırma ajanı. bkz 220"
+      "dosya": "Sodium sulphite taze portakal suyunda kullanılan berraklaştırma ajanı. Bkz. E220."
     },
     {
       "kod": "E222",
@@ -156,7 +156,7 @@
       "kisa_vade": "Sülfit duyarlılığında tetiklenme",
       "uzun_vade": "EFSA 2022: geçici grup ADI geri çekildi (toksisite verisi yetersiz); yüksek tüketenler için güvenlik endişesi var",
       "alerji_kanserojenlik": "Sülfit hassasiyeti",
-      "dosya": "Sodium hydrogen sulphite bkz 220"
+      "dosya": "Sodium hydrogen sulphite Bkz. E220."
     },
     {
       "kod": "E223",
@@ -167,7 +167,7 @@
       "kisa_vade": "Astım atağı ve sülfit hassasiyeti",
       "uzun_vade": "EFSA 2022: geçici grup ADI geri çekildi (toksisite verisi yetersiz); yüksek tüketenler için güvenlik endişesi var",
       "alerji_kanserojenlik": "Sülfit hassasiyeti",
-      "dosya": "Sodium metabisulphite tedavi ajanı. bkz 220"
+      "dosya": "Sodium metabisulphite; tedavi ajanı. Bkz. E220."
     },
     {
       "kod": "E224",
@@ -178,7 +178,7 @@
       "kisa_vade": "Astım atağı ve sülfit hassasiyeti",
       "uzun_vade": "EFSA 2022: geçici grup ADI geri çekildi (toksisite verisi yetersiz); yüksek tüketenler için güvenlik endişesi var",
       "alerji_kanserojenlik": "Sülfit hassasiyeti",
-      "dosya": "Potassium metabisulphite bkz 220"
+      "dosya": "Potassium metabisulphite Bkz. E220."
     },
     {
       "kod": "E226",
@@ -189,7 +189,7 @@
       "kisa_vade": "Sülfit duyarlılığında tetiklenme",
       "uzun_vade": "EFSA 2022: geçici grup ADI geri çekildi (toksisite verisi yetersiz); yüksek tüketenler için güvenlik endişesi var",
       "alerji_kanserojenlik": "Sülfit hassasiyeti",
-      "dosya": "Calcium sulphite"
+      "dosya": "Calcium sulphite."
     },
     {
       "kod": "E227",
@@ -200,7 +200,7 @@
       "kisa_vade": "Sülfit duyarlılığında tetiklenme",
       "uzun_vade": "EFSA 2022: geçici grup ADI geri çekildi (toksisite verisi yetersiz); yüksek tüketenler için güvenlik endişesi var",
       "alerji_kanserojenlik": "Sülfit hassasiyeti",
-      "dosya": "Calcium hydrogen sulphite"
+      "dosya": "Calcium hydrogen sulphite."
     },
     {
       "kod": "E228",
@@ -211,7 +211,7 @@
       "kisa_vade": "Sülfit duyarlılığında tetiklenme",
       "uzun_vade": "EFSA 2022: geçici grup ADI geri çekildi (toksisite verisi yetersiz); yüksek tüketenler için güvenlik endişesi var",
       "alerji_kanserojenlik": "Sülfit hassasiyeti",
-      "dosya": "Potassium hydrogen sulphite bkz 220"
+      "dosya": "Potassium hydrogen sulphite Bkz. E220."
     },
     {
       "kod": "E234",
@@ -222,7 +222,7 @@
       "kisa_vade": "Genellikle iyi tolere edilir",
       "uzun_vade": "Düşük risk (onaylı kategori limitlerinde)",
       "alerji_kanserojenlik": "Çok nadir; kanserojen değil",
-      "dosya": "Nisin bakteriden sağlanan bir antibiyotik. birada, islenmış peynir ürünlerinde, domates ezmesinde bulunur"
+      "dosya": "Nisin, bakteriden sağlanan bir antibiyotiktir. Birada, işlenmiş peynir ürünlerinde, domates ezmesinde bulunur."
     },
     {
       "kod": "E235",
@@ -233,7 +233,7 @@
       "kisa_vade": "Nadir GI rahatsızlık",
       "uzun_vade": "Yüzey kullanım limitleri içinde izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Natamycin bakteriden sağlanan bir küf önleyici. bazen candidiasis'in ilaçla tedavisinde kullanılır. tipik ürünler et ve peynirdir"
+      "dosya": "Natamycin, bakteriden sağlanan bir küf önleyicidir. Bazen kandidiyazın ilaçla tedavisinde kullanılır. Tipik ürünler et ve peynirdir."
     },
     {
       "kod": "E239",
@@ -244,7 +244,7 @@
       "kisa_vade": "Hassasiyet/tahriş riski",
       "uzun_vade": "Formaldehit salımı tartışması; kullanımı kısıtlı",
       "alerji_kanserojenlik": "Kısıtlı/tartışmalı",
-      "dosya": "Hexamethylene tetramine"
+      "dosya": "Hexamethylene tetramine."
     },
     {
       "kod": "E242",
@@ -299,7 +299,7 @@
       "kisa_vade": "Nitrite dönüşüm üzerinden aşırı doz riski",
       "uzun_vade": "EFSA 2017: ADI 3,7 mg nitrat iyonu/kg/gün. Vücutta nitrite dönüşebildiği için nitrozamin öncülü olarak izlenir",
       "alerji_kanserojenlik": "Dolaylı nitrozamin tartışması",
-      "dosya": "Sodium nitrate dölleyici olarak nitrik asit'in üretiminde ve mayalanmış et ürünlerinde kullanılır (bkz 250) | Nitrit/nitrat bilgi notu: Şarküteri etlerinde koruyucu/renk sabitleyici olarak, bazı sebzelerde doğal yapıda, kontrolsüz kuyu sularında ve belirli ilaç/kimyasallarda bulunur. Yaygın ürünler: sucuk, salam, sosis, pastırma, jambon, kavurma (bazı ticari üretimler), füme/tütsülenmiş et ve balıklar, hazır köfte, burger ve döner."
+      "dosya": "Sodium nitrate; gübre olarak, nitrik asit üretiminde ve mayalanmış et ürünlerinde kullanılır (bkz. E250) | Nitrit/nitrat bilgi notu: Şarküteri etlerinde koruyucu/renk sabitleyici olarak, bazı sebzelerde doğal yapıda, kontrolsüz kuyu sularında ve belirli ilaç/kimyasallarda bulunur. Yaygın ürünler: sucuk, salam, sosis, pastırma, jambon, kavurma (bazı ticari üretimler), füme/tütsülenmiş et ve balıklar, hazır köfte, burger ve döner."
     },
     {
       "kod": "E252",
@@ -310,7 +310,7 @@
       "kisa_vade": "Nitrite dönüşüm üzerinden aşırı doz riski",
       "uzun_vade": "EFSA 2017: ADI 3,7 mg nitrat iyonu/kg/gün. Vücutta nitrite dönüşebildiği için nitrozamin öncülü olarak izlenir",
       "alerji_kanserojenlik": "Dolaylı nitrozamin tartışması",
-      "dosya": "Potassium nitrate hayvan artıklarından veya bitkilerden sağlanabilir. barut, patlayici, gübre üretiminde ve etin korunmasinda kullanılır. | Nitrit/nitrat bilgi notu: Şarküteri etlerinde koruyucu/renk sabitleyici olarak, bazı sebzelerde doğal yapıda, kontrolsüz kuyu sularında ve belirli ilaç/kimyasallarda bulunur. Yaygın ürünler: sucuk, salam, sosis, pastırma, jambon, kavurma (bazı ticari üretimler), füme/tütsülenmiş et ve balıklar, hazır köfte, burger ve döner."
+      "dosya": "Potassium nitrate; hayvan artıklarından veya bitkilerden sağlanabilir. Barut, patlayıcı, gübre üretiminde ve etin korunmasında kullanılır. | Nitrit/nitrat bilgi notu: Şarküteri etlerinde koruyucu/renk sabitleyici olarak, bazı sebzelerde doğal yapıda, kontrolsüz kuyu sularında ve belirli ilaç/kimyasallarda bulunur. Yaygın ürünler: sucuk, salam, sosis, pastırma, jambon, kavurma (bazı ticari üretimler), füme/tütsülenmiş et ve balıklar, hazır köfte, burger ve döner."
     },
     {
       "kod": "E260",
@@ -321,7 +321,7 @@
       "kisa_vade": "Seyreltilmemiş formda mukoza tahrişi",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Acetic acid sirkenin ana maddesidir. agaç liflerinden sentetik olarak üretilir. tursu ve soslarda kullanılır"
+      "dosya": "Acetic acid, sirkenin ana maddesidir. Ağaç liflerinden sentetik olarak üretilir. Turşu ve soslarda kullanılır."
     },
     {
       "kod": "E261",
@@ -332,7 +332,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Böbrek hassasiyetinde potasyum yükü",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Potassium acetate gıda asidi. tipik ürünler sos ve tursulardir"
+      "dosya": "Potassium acetate; gıda asidi. Tipik ürünler sos ve turşulardır."
     },
     {
       "kod": "E262",
@@ -354,7 +354,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Calcium acetate gıda asidi, asitliği düzenleyici. ahşap alkolünün ve asetic asitin (sirke) üretiminde kullanılır"
+      "dosya": "Calcium acetate; gıda asidi ve asitlik düzenleyicidir. Ahşap alkolünün ve asetik asidin (sirke) üretiminde kullanılır."
     },
     {
       "kod": "E270",
@@ -365,7 +365,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Lactic acid gıda asidi, asitliği düzenleyici. karbohidratların, kesilmış sütün suyu, patates, mışir nişastaşı ve pekmezde isitilip mayalanmasi ile üretilir. bebeklerin sindirimi zordur. tatlılar, salata sosu, hafif içkiler (bazen bira), bebe mamasi ve şekerlemelerde kullanılır"
+      "dosya": "Lactic acid; gıda asidi ve asitlik düzenleyicidir. Karbonhidratların, peynir altı suyunun, patatesin, mısır nişastasının ve melasın ısıtılıp mayalanması ile üretilir. Bebekler için sindirimi zordur. Tatlılar, salata sosu, hafif içkiler (bazen bira), bebe maması ve şekerlemelerde kullanılır."
     },
     {
       "kod": "E280",
@@ -376,7 +376,7 @@
       "kisa_vade": "Yüksek konsantrasyonda tahriş",
       "uzun_vade": "Propiyonat grubu değerlendirmeleri izlenir",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Propionic acid tüm propionatların migren agriları ile ilgili olduğu düsünülür. propionatlar doğal olarak mayalanmış gıdalarda, insan teri ve gevis getirenlerin sindirim organlarında bulunur, ayrıca suni olarak etilen, karbon monoksit, propionaldehit, doğal gaz, mayalanmış kagit hamuru veya çürümüs lif bakterisinden elde edilir. yaygın olarak ekmek ve un mamullerinde kullanılır"
+      "dosya": "Propionic acid. Tüm propionatların migren ağrıları ile ilgili olduğu düşünülür. Propionatlar doğal olarak mayalanmış gıdalarda, insan teri ve geviş getirenlerin sindirim organlarında bulunur, ayrıca suni olarak etilen, karbon monoksit, propionaldehit, doğal gaz, mayalanmış kağıt hamuru veya çürümüş lif bakterisinden elde edilir. Yaygın olarak ekmek ve un mamullerinde kullanılır."
     },
     {
       "kod": "E281",
@@ -387,7 +387,7 @@
       "kisa_vade": "Nadir GI/davranış hassasiyeti tartışması",
       "uzun_vade": "Sodyum ve metabolik tolerans takibi",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Sodium propionate. tipik ürünler un mamulleridir"
+      "dosya": "Sodium propionate. Tipik ürünler un mamulleridir."
     },
     {
       "kod": "E282",
@@ -398,7 +398,7 @@
       "kisa_vade": "Genelde tolere edilir; nadir hassasiyet",
       "uzun_vade": "Yüksek alımda glukoz/metabolizma tartışmaları",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Calcium propionate bkz 281 Propiyonik asidin kalsiyum tuzu, birçok gıdada küçük miktarlarda bulunan, bazen bakteriler tarafından fermente gıdalarda, örneğin İsviçre peyniri türleri gibi yüksek konsantrasyonlarda üretilen doğal bir asit. Ayrıca kalın bağırsaktaki bakteriler tarafından büyük ölçekte üretilir."
+      "dosya": "Calcium propionate Bkz. E281. Propiyonik asidin kalsiyum tuzu, birçok gıdada küçük miktarlarda bulunan, bazen bakteriler tarafından fermente gıdalarda, örneğin İsviçre peyniri türleri gibi yüksek konsantrasyonlarda üretilen doğal bir asit. Ayrıca kalın bağırsaktaki bakteriler tarafından büyük ölçekte üretilir."
     },
     {
       "kod": "E283",
@@ -409,7 +409,7 @@
       "kisa_vade": "Nadir hassasiyet",
       "uzun_vade": "Potasyum yükü ve grup takibi",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Potassium propionate bkz 281"
+      "dosya": "Potassium propionate Bkz. E281."
     },
     {
       "kod": "E284",
@@ -442,7 +442,7 @@
       "kisa_vade": "Şişkinlik, geğirme, reflü tetikleme",
       "uzun_vade": "Diş minesinde asit erozyonu (asitli içeceklerle)",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Carbon dioxide sürücü, soğutucu. kireç üretiminden saglanır. alkolün etkisini arttirabilir. tipik ürünler şarap, hafif içkiler ve şekerlemedir"
+      "dosya": "Carbon dioxide; itici gaz ve soğutucudur. Kireç üretiminden sağlanır. Alkolün etkisini artırabilir. Tipik ürünler şarap, hafif içkiler ve şekerlemedir."
     },
     {
       "kod": "E296",
@@ -453,7 +453,7 @@
       "kisa_vade": "Aşırı alımda GI irritasyon",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Malic acid doğal (meyvelerden) veya sentetik yoldan saglanır."
+      "dosya": "Malic acid; doğal (meyvelerden) veya sentetik yoldan sağlanır."
     },
     {
       "kod": "E297",
@@ -464,7 +464,7 @@
       "kisa_vade": "Yüksek dozda GI rahatsızlık",
       "uzun_vade": "Böbrek/limit kontrolü",
       "alerji_kanserojenlik": "Nadir",
-      "dosya": "Fumaric acid Fumaria cinsi (özellikle F.officianalis) bitkilerden veya glukoz ile mantarin mayalanmasindan saglanır. tat verici, asidite, antioksidan olarak hafif içeceklerde ve keklerde kullanılır"
+      "dosya": "Fumaric acid; Fumaria cinsi (özellikle F. officinalis) bitkilerden veya glukoz ile mantarın mayalanmasından sağlanır. Tat verici, asitlik düzenleyici ve antioksidan olarak hafif içeceklerde ve keklerde kullanılır."
     },
     {
       "kod": "E267",

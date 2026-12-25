@@ -13,7 +13,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk (0-3 mg/kg VA ADI)",
       "alerji_kanserojenlik": "Nadir hassasiyet; kanserojen değil",
-      "dosya": "Portakal sarısı. Yellowroot'un (Curcuma longa ve Curcuma domestica) köklerinden ve gövdesinden izole edilen doğal renk. Zerdeçal ham özüt, kurkumin ise saflaştırılmış bileşiktir. Köri tozuna sarı rengi verir. suni olarak da üretilir. peynir, margarin ve fırın tatlılarında kullanılır"
+      "dosya": "Portakal sarısı. Zerdeçalın (Curcuma longa, diğer adıyla Curcuma domestica) köklerinden ve gövdesinden izole edilen doğal renktir. Zerdeçal ham özüt, kurkumin ise saflaştırılmış bileşiktir. Köri tozuna sarı rengi verir. Suni olarak da üretilir. Peynir, margarin ve fırın tatlılarında kullanılır."
     },
     {
       "kod": "E101(i)",
@@ -24,7 +24,7 @@
       "kisa_vade": "İdrarda zararsız sararma",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Çok nadir; kanserojen değil",
-      "dosya": "Doğal olarak sebzelerde bulunur. yumurta, süt, karaciğer ve böbrekten de elde edilir. margarin ve peynirde kullanılır"
+      "dosya": "Doğal olarak sebzelerde bulunur. Yumurta, süt, karaciğer ve böbrekten de elde edilir. Margarin ve peynirde kullanılır."
     },
     {
       "kod": "E101(ii)",
@@ -35,7 +35,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Çok nadir; kanserojen değil",
-      "dosya": "Doğal olarak sebzelerde bulunur. yumurta, süt, karaciğer ve böbrekten de elde edilir. margarin ve peynirde kullanılır"
+      "dosya": "Doğal olarak sebzelerde bulunur. Yumurta, süt, karaciğer ve böbrekten de elde edilir. Margarin ve peynirde kullanılır."
     },
     {
       "kod": "E102",
@@ -57,7 +57,7 @@
       "kisa_vade": "Hiperaktivite/dikkat eksikliği uyarıları",
       "uzun_vade": "Düşük ADI (0-0.5 mg/kg)",
       "alerji_kanserojenlik": "Alerjik reaksiyon riski; kanserojen sınıflaması yok",
-      "dosya": "Sarı No:10. ruj, saç bakım ürünleri, kolonya üretimi ve eczacılıkta kullanılır."
+      "dosya": "Sarı No: 10. Ruj, saç bakım ürünleri, kolonya üretimi ve eczacılıkta kullanılır."
     },
     {
       "kod": "E110",
@@ -68,18 +68,18 @@
       "kisa_vade": "Hiperaktivite, astım/ürtiker tetikleme",
       "uzun_vade": "ADI (0-4 mg/kg) sınırı",
       "alerji_kanserojenlik": "Azo duyarlılığı; kanserojen kanıtı yok",
-      "dosya": "Sentetiktir. tahıl, pasta, tatlı, çerez, dondurma, içecek ve konserve balık ayrıca Berocca, Polaramine ve Ventolin şurup gibi ilaçların üretiminde kullanılır."
+      "dosya": "Sentetiktir. Tahıl, pasta, tatlı, çerez, dondurma, içecek ve konserve balık ile Berocca, Polaramine ve Ventolin şurup gibi ilaçların üretiminde kullanılır."
     },
     {
       "kod": "E120",
       "ad": "Karmin / Koşineal (Karminik Asit)",
       "mevzuat": "AB: E120 tanımı yalnız karminik asit ve karmini kapsar, koşineal özütü çıkarıldı (Tüzük 2018/1472). ABD: etikette carmine/cochineal adıyla belirtilmesi zorunlu. (Kontrol: 25.12.2026)",
       "islev": "Renklendirici",
-      "kaynak": "Doğal hayvansal: kaktüste yaşayan dişi koşineal böceği (Dactylopius coccus). Kırmızı-pembe; ısı, ışık ve pH değişimine dayanıklı. Vegan/vejetaryen değildir. Kullanım: meyveli yoğurt, dondurma, şekerleme, pasta kaplaması, içecek, bazı et ürünleri, ruj/allık, tablet ve kapsül kaplaması. Etiket adları: karmin, karminik asit, carmine, cochineal, Natural Red 4",
+      "kaynak": "Doğal hayvansal: kaktüste yaşayan dişi koşineal böceği (Dactylopius coccus). Kırmızı-pembe renklidir; ısı, ışık ve pH değişimine dayanıklı. Vegan/vejetaryen değildir. Kullanım: meyveli yoğurt, dondurma, şekerleme, pasta kaplaması, içecek, bazı et ürünleri, ruj/allık, tablet ve kapsül kaplaması. Etiket adları: karmin, karminik asit, carmine, cochineal, Natural Red 4",
       "kisa_vade": "Hassas kişilerde protein kalıntılarına bağlı ciltte kızarıklık, kurdeşen, solunum şikâyetleri; nadiren anafilaksi",
       "uzun_vade": "ADI 2,5 mg karminik asit/kg vücut ağırlığı/gün (EFSA 2015). Karmin formu alüminyum içeren bir lak pigmentidir",
       "alerji_kanserojenlik": "Alerjen: ciddi alerjik/anafilaktik reaksiyon bildirimleri var; alerji için güvenli eşik belirlenemiyor. Karminik asit genotoksik değil; kanserojen değil",
-      "dosya": "Cochineal, Carminic acid, Carmines kırmızı renk. böceklerden elde edilir. Nadiren kullanılır."
+      "dosya": "Cochineal, carminic acid, carmines; kırmızı renk. Böceklerden elde edilir. Nadiren kullanılır."
     },
     {
       "kod": "E122",
@@ -90,7 +90,7 @@
       "kisa_vade": "Hiperaktivite/cilt döküntüsü",
       "uzun_vade": "ADI (0-4 mg/kg)",
       "alerji_kanserojenlik": "Azo/aspirin duyarlılığı",
-      "dosya": "Azorubine, Carmoisine kırmızı renk. kömür katranı türevi. tipik ürünler şekerleme, marzipan ve jölelerdir."
+      "dosya": "Azorubine, Carmoisine; kırmızı renk. Kömür katranı türevi. Tipik ürünler: şekerleme, marzipan ve jölelerdir."
     },
     {
       "kod": "E123",
@@ -101,7 +101,7 @@
       "kisa_vade": "Hassasiyet riski",
       "uzun_vade": "Çok düşük ADI (0-0.15 mg/kg); birçok ülkede kısıtlı/yasak",
       "alerji_kanserojenlik": "Alerji riski; bazı ülkelerde kanserojen şüphesiyle yasaklı",
-      "dosya": "Amaranth FD&C Kırmızı No:2. Aynı ismi taşıyan bir ottan üretilir. kek, meyve tatlı dolgular ve jölelerde kullanılır."
+      "dosya": "Amaranth, FD&C Kırmızı No: 2. Aynı ismi taşıyan bir ottan üretilir. Kek, meyveli tatlı dolguları ve jölelerde kullanılır."
     },
     {
       "kod": "E124",
@@ -112,7 +112,7 @@
       "kisa_vade": "Hiperaktivite uyarısı",
       "uzun_vade": "Düşük ADI (0-0.7 mg/kg)",
       "alerji_kanserojenlik": "Azo/aspirin duyarlılığı",
-      "dosya": "Ponceau 4R, Cochineal Red A FD&C Kırmızı No:4. sentetik kömür katranı."
+      "dosya": "Ponceau 4R, Cochineal Red A, FD&C Kırmızı No: 4. Sentetik kömür katranı türevi."
     },
     {
       "kod": "E127",
@@ -123,7 +123,7 @@
       "kisa_vade": "Işığa duyarlılık, hiperaktivite",
       "uzun_vade": "Yüksek iyot yükü / tiroid etkisi tartışmaları",
       "alerji_kanserojenlik": "Hayvan deneylerinde tiroid tümörü tartışmaları; kullanımı çok kısıtlı",
-      "dosya": "Erythrosine FD&C Kırmızı No:3. Kiraz ve vişne, konserve sebze, muhallebi, tatlı, pasta ve çerezlerde kullanılır."
+      "dosya": "Erythrosine, FD&C Kırmızı No: 3. Kiraz ve vişne, konserve sebze, muhallebi, tatlı, pasta ve çerezlerde kullanılır."
     },
     {
       "kod": "E129",
@@ -134,7 +134,7 @@
       "kisa_vade": "Hiperaktivite ve cilt hassasiyeti",
       "uzun_vade": "ADI (0-7 mg/kg)",
       "alerji_kanserojenlik": "Azo duyarlılığı",
-      "dosya": "Allura red AC FD&C Kırmızı No:40, sentetiktir. tatlılar, içecek ve garnitürlerde, eczacılık ve kozmetik ürünlerinde kullanılır."
+      "dosya": "Allura Red AC, FD&C Kırmızı No: 40. Sentetiktir. Tatlılar, içecek ve garnitürlerde, eczacılık ve kozmetik ürünlerinde kullanılır."
     },
     {
       "kod": "E131",
@@ -145,7 +145,7 @@
       "kisa_vade": "Nadir alerjik reaksiyon",
       "uzun_vade": "ADI (0-5 mg/kg)",
       "alerji_kanserojenlik": "Nadir ürtiker/anafilaksi",
-      "dosya": "Patent blue V"
+      "dosya": "Patent Blue V."
     },
     {
       "kod": "E132",
@@ -156,7 +156,7 @@
       "kisa_vade": "Nadir tansiyon/solunum duyarlılığı",
       "uzun_vade": "ADI (0-5 mg/kg)",
       "alerji_kanserojenlik": "Nadir alerji",
-      "dosya": "Indigotine, Indigo carmine FD&C Mavi No:2, sentetik kömür katranı türevi. yaygın olarak tablet ve kapsüllere eklenir. ayrıca dondurma, tatlı, fırınlı mamuller, şekerleme ve bisküvilerde kullanılır."
+      "dosya": "Indigotine, Indigo carmine, FD&C Mavi No: 2. Sentetik kömür katranı türevi. Yaygın olarak tablet ve kapsüllere eklenir. Ayrıca dondurma, tatlı, fırınlı mamuller, şekerleme ve bisküvilerde kullanılır."
     },
     {
       "kod": "E133",
@@ -167,7 +167,7 @@
       "kisa_vade": "Genelde tolere edilir",
       "uzun_vade": "ADI (0-6 mg/kg)",
       "alerji_kanserojenlik": "Nadir astım/ürtiker",
-      "dosya": "Brilliant blue FCF FD&C Mavi No:1. mandıra ürünleri, tatlılar ve içeceklerde kullanılır,"
+      "dosya": "Brilliant Blue FCF, FD&C Mavi No: 1. Mandıra ürünleri, tatlılar ve içeceklerde kullanılır."
     },
     {
       "kod": "E140",
@@ -178,7 +178,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Çok nadir; kanserojen değil",
-      "dosya": "Chlorophylis, Chlorophyllins yeşil renk. doğal olarak tüm bitkilerde bulunur. mum ve yağların boyanmasinda, eczacılık ve kozmetik ürünlerde kullanılır"
+      "dosya": "Chlorophylls, chlorophyllins; yeşil renk. Doğal olarak tüm bitkilerde bulunur. Mum ve yağların boyanmasında, eczacılık ve kozmetik ürünlerde kullanılır."
     },
     {
       "kod": "E141",
@@ -189,7 +189,7 @@
       "kisa_vade": "Yüksek alımda dışkı rengi değişimi",
       "uzun_vade": "Bakır alım limiti (ADI)",
       "alerji_kanserojenlik": "Nadir; kanserojen değil",
-      "dosya": "Copper complexes of chloropyll and chlorophyllins zeytin rengi."
+      "dosya": "Copper complexes of chlorophyll and chlorophyllins; zeytin yeşili renk."
     },
     {
       "kod": "E142",
@@ -200,7 +200,7 @@
       "kisa_vade": "Nadir hassasiyet",
       "uzun_vade": "ADI (0-5 mg/kg)",
       "alerji_kanserojenlik": "Nadir alerji",
-      "dosya": "Green S yeşil renk. Sentetik kömür katranı türevi. Konserve bezelye, nane jöle ve soslarda, paketlenmış ekmek kırıntısı ve kek karışımlarında kullanılır."
+      "dosya": "Green S; yeşil renk. Sentetik kömür katranı türevi. Konserve bezelye, nane jölesi ve soslarında, paketlenmiş ekmek kırıntısı ve kek karışımlarında kullanılır."
     },
     {
       "kod": "E150a",
@@ -211,7 +211,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Plain caramel, koyu kahve renk. Sakarozdan yapılır. istiridye, soya, meyveler, konserve soslar, bira, viski, bisküvi ve tursularda kullanılır"
+      "dosya": "Plain caramel; koyu kahverengi. Sakarozdan yapılır. İstiridye, soya, meyveler, konserve soslar, bira, viski, bisküvi ve turşularda kullanılır."
     },
     {
       "kod": "E150b",
@@ -222,7 +222,7 @@
       "kisa_vade": "Sülfit hassasiyeti",
       "uzun_vade": "Grup ADI kapsamında izlenir",
       "alerji_kanserojenlik": "Sülfit alerjisi/astım",
-      "dosya": "Caustic sulphite caramel - Sakarozdan yapılır. istiridye, soya, meyveler, konserve soslar, bira, viski, bisküvi ve tursularda kullanılır"
+      "dosya": "Caustic sulphite caramel. Sakarozdan yapılır. İstiridye, soya, meyveler, konserve soslar, bira, viski, bisküvi ve turşularda kullanılır."
     },
     {
       "kod": "E150c",
@@ -233,7 +233,7 @@
       "kisa_vade": "Genelde tolere edilir",
       "uzun_vade": "Yan ürün (THI/4-MEI) limiti",
       "alerji_kanserojenlik": "Yan ürün kaynaklı tartışmalar",
-      "dosya": "Ammonia caramel - Sakarozdan yapılır. istiridye, soya, meyveler, konserve soslar, bira, viski, bisküvi ve tursularda kullanılır"
+      "dosya": "Ammonia caramel. Sakarozdan yapılır. İstiridye, soya, meyveler, konserve soslar, bira, viski, bisküvi ve turşularda kullanılır."
     },
     {
       "kod": "E150d",
@@ -244,7 +244,7 @@
       "kisa_vade": "Sülfit duyarlılığı",
       "uzun_vade": "4-MEI yan ürünü ve grup ADI takibi",
       "alerji_kanserojenlik": "4-MEI için IARC Grup 2B tartışması",
-      "dosya": "Sulphite ammonia caramel - Sakarozdan yapılır. istiridye, soya, meyveler, konserve soslar, bira, viski, bisküvi ve tursularda kullanılır"
+      "dosya": "Sulphite ammonia caramel. Sakarozdan yapılır. İstiridye, soya, meyveler, konserve soslar, bira, viski, bisküvi ve turşularda kullanılır."
     },
     {
       "kod": "E151",
@@ -255,7 +255,7 @@
       "kisa_vade": "Alerjik hassasiyet",
       "uzun_vade": "ADI (0-5 mg/kg)",
       "alerji_kanserojenlik": "Azo duyarlılığı",
-      "dosya": "Brilliant Black BN, Black PN. Siyah renk. Kömür katranı türevi. Kahverengi soslar ve kuş üzümü keklerde kullanılır."
+      "dosya": "Brilliant Black BN, Black PN; siyah renk. Kömür katranı türevi. Kahverengi soslar ve kuş üzümlü keklerde kullanılır."
     },
     {
       "kod": "E153",
@@ -266,7 +266,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Saflık (PAH kalıntısı) kontrolü",
       "alerji_kanserojenlik": "Saf formda kanserojen değil",
-      "dosya": "Vegetable carbon siyah renk. Mangal kömürü boyası. Reçel, jöle ve meyan kökünde kullanılır."
+      "dosya": "Vegetable carbon; siyah renk. Mangal kömürü boyası. Reçel, jöle ve meyan kökü şekerlemelerinde kullanılır."
     },
     {
       "kod": "E155",
@@ -277,7 +277,7 @@
       "kisa_vade": "Aspirin/astım hassasiyeti",
       "uzun_vade": "ADI (0-1.5 mg/kg)",
       "alerji_kanserojenlik": "Alerji riski",
-      "dosya": "Brown HT (Chocolate) kahve renk. Kömür katranı. Çikolatalı kekte kullanılır."
+      "dosya": "Brown HT (Chocolate); kahverengi renk. Kömür katranı türevi. Çikolatalı kekte kullanılır."
     },
     {
       "kod": "E160a",
@@ -288,7 +288,7 @@
       "kisa_vade": "Çok yüksek dozda cilt sararması",
       "uzun_vade": "Sigara içenlerde yüksek doz takviye riski",
       "alerji_kanserojenlik": "Gıda dozunda güvenli",
-      "dosya": "Carotene, alpha-, beta-, gamma- portakal sarısı renk. İnsan vücudu onu karaciğerde A Vitamin'ine dönüştürür. Havuçta, turunçgillerde ve sebzelerde bulunur"
+      "dosya": "Carotene, alpha-, beta-, gamma-; portakal sarısı renk. İnsan vücudu onu karaciğerde A vitaminine dönüştürür. Havuçta, turunçgillerde ve sebzelerde bulunur."
     },
     {
       "kod": "E160b(i)-(ii)",
@@ -299,7 +299,7 @@
       "kisa_vade": "Nadir ürtiker/GI rahatsızlık",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Nadir gıda boyası alerjisi",
-      "dosya": "Annatto (Arnatto, Annato). Bixin, norbixin kırmızı renk. 'Bixa orellana' ağacından elde edilir. gövde ve kumai boyası, peynir boyası, tereyağı, margarin, tahıl, çerez, çorba, vernik üretiminde, ayrıca eczacılıkta (balgam sökücü olarak) ve tekstil sektöründe kullanılır."
+      "dosya": "Annatto (Arnatto, Annato). Bixin, norbixin; kırmızı renk. 'Bixa orellana' ağacından elde edilir. Gövde ve kumaş boyası, peynir boyası, tereyağı, margarin, tahıl, çerez, çorba, vernik üretiminde, ayrıca eczacılıkta (balgam sökücü olarak) ve tekstil sektöründe kullanılır."
     },
     {
       "kod": "E160c",
@@ -310,7 +310,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Biber alerjisi",
-      "dosya": "Paprika extract, capsanthin, capsorubin"
+      "dosya": "Paprika extract, capsanthin, capsorubin."
     },
     {
       "kod": "E160d",
@@ -343,7 +343,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Xanthophylls - Lutein sarı renk. Doğal olarak yeşil yaprakta, kadife çiçeği ve yumurta sarısında bulunur"
+      "dosya": "Xanthophylls - Lutein; sarı renk. Doğal olarak yeşil yapraklarda, kadife çiçeği ve yumurta sarısında bulunur."
     },
     {
       "kod": "E162",
@@ -354,7 +354,7 @@
       "kisa_vade": "İdrarda zararsız pembeleşme",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Beetroot Red, Betanin mor renk. Pancardan elde edilir."
+      "dosya": "Beetroot Red, Betanin; mor renk. Pancardan elde edilir."
     },
     {
       "kod": "E163",
@@ -376,7 +376,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Calcium carbonate mineral tuz. Kaya minerali veya kemikten elde edilir. Diş macunu, beyaz boya, temizleme tozları, diyakoz şarabı, konserve sebze ve meyvede kullanılır."
+      "dosya": "Calcium carbonate; mineral tuz. Kaya minerali veya kemikten elde edilir. Diş macunu, beyaz boya, temizleme tozları, diyakoz şarabı, konserve sebze ve meyvede kullanılır."
     },
     {
       "kod": "E171",
@@ -387,7 +387,7 @@
       "kisa_vade": "Akut etki beklenmez",
       "uzun_vade": "AB'de gıda kullanımından yasaklandı",
       "alerji_kanserojenlik": "Genotoksisite şüphesi (nanopartikül)",
-      "dosya": "Titanium dioxide beyaz renk. Diş macunu ve beyaz boyada kullanılır."
+      "dosya": "Titanium dioxide; beyaz renk. Diş macunu ve beyaz boyada kullanılır."
     },
     {
       "kod": "E172",
@@ -398,7 +398,7 @@
       "kisa_vade": "Belirgin etki beklenmez",
       "uzun_vade": "Emilim çok düşük; güvenli",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Iron oxides and hydroxides siyah, sarı, kırmızı renk. som balığı ve karides ezmesinde kullanılır."
+      "dosya": "Iron oxides and hydroxides; siyah, sarı ve kırmızı renk. Som balığı ve karides ezmesinde kullanılır."
     },
     {
       "kod": "E173",
@@ -409,7 +409,7 @@
       "kisa_vade": "Belirgin akut etki beklenmez",
       "uzun_vade": "Nörotoksisite/birikim endişesi nedeniyle TWI sınırı",
       "alerji_kanserojenlik": "Doğrudan kanserojen değil; birikim riski",
-      "dosya": "Aluminium"
+      "dosya": "Aluminium."
     },
     {
       "kod": "E174",
@@ -418,9 +418,9 @@
       "islev": "",
       "kaynak": "Metalik",
       "kisa_vade": "Belirgin akut etki beklenmez",
-      "uzun_vade": "Aşırı alımda argiri (cilt grileşmesi)",
+      "uzun_vade": "Aşırı alımda arjiri (cilt grileşmesi)",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Silver"
+      "dosya": "Silver."
     },
     {
       "kod": "E175",
@@ -431,7 +431,7 @@
       "kisa_vade": "Emilmez; etkisiz",
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
-      "dosya": "Gold"
+      "dosya": "Gold."
     },
     {
       "kod": "E180",
@@ -442,7 +442,7 @@
       "kisa_vade": "Sadece yenmeyen peynir kabuklarında",
       "uzun_vade": "Düşük ADI",
       "alerji_kanserojenlik": "Azo duyarlılığı",
-      "dosya": "Latolrubine BK"
+      "dosya": "Litholrubine BK."
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "schema_version": 13,
+  "schema_version": 22,
   "locale": "tr-TR",
   "blocks": [
     {
@@ -24,7 +24,7 @@
       "id": "400_499",
       "file": "e_400_499.json",
       "range": "E400-E499",
-      "title": "Kıvam Artırıcı, Stabilizör ve Emülgatörler"
+      "title": "Kıvam Artırıcılar, Stabilizörler ve Emülgatörler"
     },
     {
       "id": "500_699",
