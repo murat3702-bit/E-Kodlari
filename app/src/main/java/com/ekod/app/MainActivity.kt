@@ -724,13 +724,17 @@ fun App(vm: MainVm) {
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        FilledTonalButton(
+                                        OutlinedButton(
                                             onClick = { if (canSearch) vm.lookup(barcode) },
                                             enabled = canSearch,
                                             shape = RoundedCornerShape(8.dp),
-                                            colors = ButtonDefaults.filledTonalButtonColors(
-                                                containerColor = p.title.copy(alpha = 0.12f),
-                                                contentColor = p.title,
+                                            border = BorderStroke(
+                                                if (canSearch) 1.2.dp else 1.dp,
+                                                if (canSearch) p.accent else p.body.copy(alpha = 0.35f)
+                                            ),
+                                            colors = ButtonDefaults.outlinedButtonColors(
+                                                containerColor = if (canSearch) p.accent.copy(alpha = 0.14f) else p.card,
+                                                contentColor = if (canSearch) p.accent else p.body.copy(alpha = 0.55f),
                                                 disabledContainerColor = p.card,
                                                 disabledContentColor = p.body.copy(alpha = 0.45f)
                                             ),
@@ -742,17 +746,25 @@ fun App(vm: MainVm) {
                                         OutlinedButton(
                                             onClick = { scan = true },
                                             shape = RoundedCornerShape(8.dp),
-                                            border = BorderStroke(1.dp, p.border),
+                                            border = BorderStroke(1.dp, p.body.copy(alpha = 0.35f)),
+                                            colors = ButtonDefaults.outlinedButtonColors(
+                                                containerColor = p.card,
+                                                contentColor = p.body.copy(alpha = 0.72f)
+                                            ),
                                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                                             modifier = Modifier.weight(1.35f).height(40.dp)
                                         ) {
-                                            Text("Kamerayla tara", maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold)
+                                            Text("Kamerayla tara", maxLines = 1, softWrap = false, fontWeight = FontWeight.Normal)
                                         }
                                     }
                                     OutlinedButton(
                                         onClick = { tab = "kod"; query = ""; focusAsk++ },
                                         shape = RoundedCornerShape(8.dp),
-                                        border = BorderStroke(1.dp, p.border),
+                                        border = BorderStroke(1.dp, p.body.copy(alpha = 0.35f)),
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            containerColor = p.card,
+                                            contentColor = p.body.copy(alpha = 0.72f)
+                                        ),
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                                         modifier = Modifier.fillMaxWidth().height(36.dp)
                                     ) {
