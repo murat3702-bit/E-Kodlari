@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.*
@@ -178,8 +179,18 @@ private const val LEGAL = "Güncel mevzuat ve ADI/TWI değerleri için Türk Gı
 
 @Composable
 fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) -> Unit) =
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { (id, label) -> FilterChip(id == selected, { pick(id) }, { Text(label) }, shape = RoundedCornerShape(8.dp)) }
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items.forEach { (id, label) ->
+            FilterChip(
+                selected = id == selected,
+                onClick = { pick(id) },
+                label = { Text(label, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                shape = RoundedCornerShape(8.dp)
+            )
+        }
     }
 
 @Composable
@@ -744,36 +755,181 @@ fun App(vm: MainVm) {
         onClose = { scan = false; focusAsk++ }
     )
 
-    if (settings) AlertDialog(
-        onDismissRequest = { settings = false },
-        confirmButton = { TextButton({ settings = false }) { Text("Kapat") } },
-        title = { Text("Ayarlar") },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Chips(listOf("Açık", "Koyu", "OLED").map { it to it }, vm.theme) { vm.pickTheme(it) }
-                Text("Yerel düzeltmeler: ${vm.overrides.size} kayıt", style = MaterialTheme.typography.bodyMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { exportLauncher.launch("ekod_overrides.json") }) {
-                        Text("Düzeltmeleri Yedekle")
-                    }
-                    OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) }) {
-                        Text("Geri Yükle")
-                    }
-                }
-                vm.backupStatus?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                }
-                Text(LEGAL, softWrap = true)
+    if (settings) {
+        val p = LocalECodePalette.current
+        AlertDialog(
+            onDismissRequest = { settings = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            shape = RoundedCornerShape(20.dp),
+            containerColor = p.header,
+            title = {
                 Text(
-                    text = "Yapım Murat BOSTANCI® ${BuildConfig.BUILD_YEAR}\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    softWrap = true
+                    text = "Ayarlar",
+                    color = p.title,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge
                 )
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = p.card,
+                        border = BorderStroke(1.dp, p.border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "Görünüm",
+                                color = p.title,
+                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf("Açık", "Koyu", "OLED").forEach { mode ->
+                                    val selectedMode = vm.theme == mode
+                                    FilterChip(
+                                        selected = selectedMode,
+                                        onClick = { vm.pickTheme(mode) },
+                                        label = {
+                                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = mode,
+                                                    maxLines = 1,
+                                                    softWrap = false,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(8.dp),
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = p.card,
+                        border = BorderStroke(1.dp, p.border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Yedekleme",
+                                    color = p.title,
+                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = p.accent.copy(alpha = 0.14f)
+                                ) {
+                                    Text(
+                                        text = "${vm.overrides.size} kayıt",
+                                        color = p.accent,
+                                        fontWeight = FontWeight.SemiBold,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = { exportLauncher.launch("ekod_overrides.json") },
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, p.accent),
+                                    modifier = Modifier.fillMaxWidth().height(44.dp)
+                                ) {
+                                    Text(
+                                        text = "Düzeltmeleri Yedekle",
+                                        color = p.accent,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                OutlinedButton(
+                                    onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, p.border),
+                                    modifier = Modifier.fillMaxWidth().height(44.dp)
+                                ) {
+                                    Text(
+                                        text = "Geri Yükle",
+                                        color = p.title,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+
+                            vm.backupStatus?.let { status ->
+                                Text(
+                                    text = status,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = p.accent
+                                )
+                            }
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = p.card.copy(alpha = 0.65f),
+                        border = BorderStroke(1.dp, p.border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(LEGAL, style = MaterialTheme.typography.bodySmall, color = p.body, softWrap = true)
+                            Text(
+                                text = "Yapım Murat BOSTANCI® ${BuildConfig.BUILD_YEAR}\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = p.body,
+                                softWrap = true
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { settings = false }) {
+                    Text("Kapat", color = p.accent, fontWeight = FontWeight.SemiBold)
+                }
             }
-        }
-    )
+        )
+    }
 }
