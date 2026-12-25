@@ -705,7 +705,7 @@ fun App(vm: MainVm) {
 
     Scaffold(
         bottomBar = {
-            if (selected == null && !scan) {
+            if (!scan) {
                 FloatingBottomBar(
                     activeTab = tab,
                     onHome = {
@@ -731,7 +731,6 @@ fun App(vm: MainVm) {
         ) {
             vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
             if (selected != null) {
-                item { TextButton({ detail = null; query = "" }) { Text("Geri") } }
                 item {
                     val p = LocalECodePalette.current
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
