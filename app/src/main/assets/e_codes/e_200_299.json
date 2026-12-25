@@ -7,7 +7,7 @@
     {
       "kod": "E200",
       "ad": "Sorbik Asit",
-      "mevzuat": "",
+      "mevzuat": "TGK Spesifikasyon Yönetmeliği (18.01.2026 / 33141; geçiş 01.03.2026) ağır metal/saflık kontrolleri izlenir. (Kontrol: 25.12.2026)",
       "islev": "Koruyucu",
       "kaynak": "Sentetik / Doğal benzeri",
       "kisa_vade": "Nadir cilt veya mukoza hassasiyeti",
@@ -18,7 +18,7 @@
     {
       "kod": "E202",
       "ad": "Potasyum Sorbat",
-      "mevzuat": "",
+      "mevzuat": "TGK Spesifikasyon Yönetmeliği (18.01.2026 / 33141; geçiş 01.03.2026) ağır metal/saflık kontrolleri izlenir. (Kontrol: 25.12.2026)",
       "islev": "Koruyucu",
       "kaynak": "Sorbik asidin potasyum tuzu",
       "kisa_vade": "Hassas bireylerde nadir tahriş/ürtiker",
@@ -271,7 +271,7 @@
     {
       "kod": "E249",
       "ad": "Potasyum Nitrit",
-      "mevzuat": "AB: et ve balık ürünlerinde 09.10.2025’ten beri daha düşük sınırlar; peynirde 2027’ye kadar aşamalı. (Kontrol: 24.12.2026)",
+      "mevzuat": "AB: et ve balık ürünlerinde 09.10.2025’ten beri daha düşük sınırlar; peynirde 2027’ye kadar aşamalı. (Kontrol: 24.12.2026) | TGK Spesifikasyon Yönetmeliği (18.01.2026 / 33141) nitrit/nitrat saflık kriterleri izlenir. (Kontrol: 25.12.2026)",
       "islev": "Koruyucu",
       "kaynak": "İnorganik tuz",
       "kisa_vade": "Aşırı dozda methemoglobin riski",
@@ -282,7 +282,7 @@
     {
       "kod": "E250",
       "ad": "Sodyum Nitrit",
-      "mevzuat": "AB: et ve balık ürünlerinde 09.10.2025’ten beri daha düşük sınırlar; peynirde 2027’ye kadar aşamalı. (Kontrol: 24.12.2026). ABD (FDA): kürlenmiş et ürününde sodyum nitrit en çok 200 ppm (21 CFR 172.175).",
+      "mevzuat": "AB: et ve balık ürünlerinde 09.10.2025’ten beri daha düşük sınırlar; peynirde 2027’ye kadar aşamalı. (Kontrol: 24.12.2026). ABD (FDA): kürlenmiş et ürününde sodyum nitrit en çok 200 ppm (21 CFR 172.175). | TGK Spesifikasyon Yönetmeliği (18.01.2026 / 33141) nitrit/nitrat saflık kriterleri izlenir. (Kontrol: 25.12.2026)",
       "islev": "Koruyucu, Renk sabitleyici",
       "kaynak": "İnorganik tuz",
       "kisa_vade": "Aşırı dozda methemoglobin riski",
@@ -293,7 +293,7 @@
     {
       "kod": "E251",
       "ad": "Sodyum Nitrat",
-      "mevzuat": "AB: et ve balık ürünlerinde 09.10.2025’ten beri daha düşük sınırlar; peynirde 2027’ye kadar aşamalı. (Kontrol: 24.12.2026). ABD (FDA): kürlenmiş et ürününde sodyum nitrat en çok 500 ppm (21 CFR 172.175).",
+      "mevzuat": "AB: et ve balık ürünlerinde 09.10.2025’ten beri daha düşük sınırlar; peynirde 2027’ye kadar aşamalı. (Kontrol: 24.12.2026). ABD (FDA): kürlenmiş et ürününde sodyum nitrat en çok 500 ppm (21 CFR 172.175). | TGK Spesifikasyon Yönetmeliği (18.01.2026 / 33141) nitrit/nitrat saflık kriterleri izlenir. (Kontrol: 25.12.2026)",
       "islev": "Koruyucu",
       "kaynak": "İnorganik tuz / Doğal iz",
       "kisa_vade": "Nitrite dönüşüm üzerinden aşırı doz riski",
@@ -304,7 +304,7 @@
     {
       "kod": "E252",
       "ad": "Potasyum Nitrat",
-      "mevzuat": "AB: et ve balık ürünlerinde 09.10.2025’ten beri daha düşük sınırlar; peynirde 2027’ye kadar aşamalı. (Kontrol: 24.12.2026)",
+      "mevzuat": "AB: et ve balık ürünlerinde 09.10.2025’ten beri daha düşük sınırlar; peynirde 2027’ye kadar aşamalı. (Kontrol: 24.12.2026) | TGK Spesifikasyon Yönetmeliği (18.01.2026 / 33141) nitrit/nitrat saflık kriterleri izlenir. (Kontrol: 25.12.2026)",
       "islev": "Koruyucu",
       "kaynak": "İnorganik tuz / Doğal iz",
       "kisa_vade": "Nitrite dönüşüm üzerinden aşırı doz riski",
@@ -465,6 +465,17 @@
       "uzun_vade": "Böbrek/limit kontrolü",
       "alerji_kanserojenlik": "Nadir",
       "dosya": "Fumaric acid Fumaria cinsi (özellikle F.officianalis) bitkilerden veya glukoz ile mantarin mayalanmasindan saglanır. tat verici, asidite, antioksidan olarak hafif içeceklerde ve keklerde kullanılır"
+    },
+    {
+      "kod": "E267",
+      "ad": "Tamponlanmış Sirke",
+      "mevzuat": "AB (EU) 2023/2086 ve 231/2012 spesifikasyonları; TGK 2026 uyumu izlenir. (Kontrol: 25.12.2026)",
+      "islev": "Koruyucu, Asitlik düzenleyici",
+      "kaynak": "Fermantasyon / Asetik asit ve tuzları",
+      "kisa_vade": "Genellikle iyi tolere edilir; yüksek asiditede hassasiyet",
+      "uzun_vade": "EFSA güvenlik değerlendirmesi kapsamında izlenir",
+      "alerji_kanserojenlik": "Bilinen kanserojen etki yok",
+      "dosya": "Buffered vinegar; sirke ve tamponlayıcı ajanlarla (karbonat/hidroksit) elde edilen koruyucu."
     }
   ]
 }
