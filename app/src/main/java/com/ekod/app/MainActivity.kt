@@ -90,9 +90,9 @@ class MainVm(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun saveOverride(barcode: String, ad: String, icindekiler: String) {
+    fun saveOverride(barcode: String, ad: String, icindekiler: String, alerjen: String) {
         viewModelScope.launch {
-            val ov = repo.saveOverride(barcode, ad, icindekiler)
+            val ov = repo.saveOverride(barcode, ad, icindekiler, alerjen)
             refreshOverrides()
             product?.takeIf { it.barkod == barcode }?.let { current ->
                 product = applyOverride(current, ov)
@@ -694,6 +694,7 @@ fun App(vm: MainVm) {
     editTarget?.let { target ->
         var editName by remember(target.barkod) { mutableStateOf(target.ad) }
         var editIngredients by remember(target.barkod) { mutableStateOf(target.icindekiler) }
+        var editAllergens by remember(target.barkod) { mutableStateOf(target.alerjen) }
         AlertDialog(
             onDismissRequest = { editTarget = null },
             title = { Text("Ürünü Düzenle (${target.barkod})") },
@@ -710,8 +711,16 @@ fun App(vm: MainVm) {
                         value = editIngredients,
                         onValueChange = { editIngredients = it },
                         label = { Text("İçindekiler") },
-                        minLines = 4,
-                        maxLines = 8,
+                        minLines = 3,
+                        maxLines = 6,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = editAllergens,
+                        onValueChange = { editAllergens = it },
+                        label = { Text("Alerjen") },
+                        minLines = 2,
+                        maxLines = 4,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -719,7 +728,7 @@ fun App(vm: MainVm) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        vm.saveOverride(target.barkod, editName, editIngredients)
+                        vm.saveOverride(target.barkod, editName, editIngredients, editAllergens)
                         editTarget = null
                     }
                 ) { Text("Kaydet") }

@@ -190,6 +190,7 @@ data class BarcodeOverrideEntity(
     @PrimaryKey val barkod: String,
     val ad: String,
     val icindekiler: String,
+    val alerjen: String = "",
     val guncellenme: Long
 )
 
@@ -220,7 +221,7 @@ data class Meta(@PrimaryKey val id: Int, val version: Int)
 
 @Database(
     entities = [ECodeEntity::class, BarcodeProductEntity::class, BarcodeOverrideEntity::class, BlockEntity::class, Meta::class],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class Db : RoomDatabase() { abstract fun dao(): EDao }
@@ -293,6 +294,19 @@ val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
     }
 }
 
+val MIGRATION_7_8 = object : androidx.room.migration.Migration(7, 8) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `barcode_overrides_new` (`barkod` TEXT NOT NULL, `ad` TEXT NOT NULL, `icindekiler` TEXT NOT NULL, `alerjen` TEXT NOT NULL DEFAULT '', `guncellenme` INTEGER NOT NULL, PRIMARY KEY(`barkod`))"
+        )
+        db.execSQL(
+            "INSERT OR REPLACE INTO `barcode_overrides_new` (`barkod`, `ad`, `icindekiler`, `alerjen`, `guncellenme`) SELECT `barkod`, `ad`, `icindekiler`, '', `guncellenme` FROM `barcode_overrides`"
+        )
+        db.execSQL("DROP TABLE `barcode_overrides`")
+        db.execSQL("ALTER TABLE `barcode_overrides_new` RENAME TO `barcode_overrides`")
+    }
+}
+
 private fun firstText(vararg s: String?) = s.firstOrNull { !it.isNullOrBlank() }?.trim().orEmpty()
 
 private fun formatNutriments(n: Map<String, Any?>?): String {
@@ -334,7 +348,7 @@ fun allergenSummary(p: BarcodeProductEntity): String {
     val (inText, traceText) = allergensInText(p.icindekiler)
     val traces = (p.izler.split(", ").filter { it.isNotBlank() } + traceText).distinct()
     val lines = listOfNotNull(
-        p.alerjen.takeIf { it.isNotBlank() }?.let { "Open Food Facts kaydı: $it" },
+        p.alerjen.takeIf { it.isNotBlank() }?.let { "Kayıtlı alerjen: $it" },
         inText.takeIf { it.isNotEmpty() }?.let { "İçindekiler metninde: ${it.joinToString(", ")}" },
         traces.takeIf { it.isNotEmpty() }?.let { "Eser miktarda içerebilir: ${it.joinToString(", ")}" }
     )
@@ -374,13 +388,14 @@ fun applyOverride(product: BarcodeProductEntity, ov: BarcodeOverrideEntity?): Ba
     if (ov == null) return product
     return product.copy(
         ad = ov.ad.trim().ifBlank { product.ad },
-        icindekiler = ov.icindekiler.trim().ifBlank { product.icindekiler }
+        icindekiler = ov.icindekiler.trim().ifBlank { product.icindekiler },
+        alerjen = ov.alerjen.trim().ifBlank { product.alerjen }
     )
 }
 
 class Repo(private val ctx: Context) {
     private val db = Room.databaseBuilder(ctx, Db::class.java, "ekod.db")
-        .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+        .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
         .fallbackToDestructiveMigration()
         .build()
     val dao = db.dao()
@@ -425,12 +440,13 @@ class Repo(private val ctx: Context) {
         autoBackupFile.writeText(json, Charsets.UTF_8)
     }
 
-    suspend fun saveOverride(barcode: String, ad: String, icindekiler: String): BarcodeOverrideEntity {
+    suspend fun saveOverride(barcode: String, ad: String, icindekiler: String, alerjen: String): BarcodeOverrideEntity {
         val cleanBarcode = barcode.trim()
         val entry = BarcodeOverrideEntity(
             barkod = cleanBarcode,
             ad = ad.trim(),
             icindekiler = icindekiler.trim(),
+            alerjen = alerjen.trim(),
             guncellenme = System.currentTimeMillis()
         )
         dao.putOverride(entry)
@@ -450,7 +466,14 @@ class Repo(private val ctx: Context) {
         val parsed: List<BarcodeOverrideEntity> = gson.fromJson<List<BarcodeOverrideEntity>?>(json, type)
             .orEmpty()
             .filter { it.barkod.isNotBlank() }
-            .map { it.copy(barkod = it.barkod.trim(), ad = it.ad.trim(), icindekiler = it.icindekiler.trim()) }
+            .map {
+                it.copy(
+                    barkod = it.barkod.trim(),
+                    ad = it.ad.trim(),
+                    icindekiler = it.icindekiler.trim(),
+                    alerjen = it.alerjen.trim()
+                )
+            }
         if (parsed.isEmpty()) return 0
         dao.putOverrides(parsed)
         writeAutoBackup()
@@ -472,7 +495,7 @@ class Repo(private val ctx: Context) {
             if (cached != null) return applyOverride(cached, ov)
             if (e is HttpException && e.code() == 404) {
                 return ov?.let {
-                    BarcodeProductEntity(barcode, it.ad, "", "", "", System.currentTimeMillis(), it.icindekiler, "", "")
+                    BarcodeProductEntity(barcode, it.ad, "", it.alerjen, "", System.currentTimeMillis(), it.icindekiler, "", "")
                 }
             }
             throw e
