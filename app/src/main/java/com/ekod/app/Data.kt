@@ -103,8 +103,8 @@ fun translateProductNameFallback(rawName: String): String {
     val lower = result.lowercase(Locale.ROOT)
     if ("chewing-gum" in lower || "chewing gum" in lower) {
         val brandPart = result
-            .replace(Regex("(?i)chewing[- ]gum"), "")
-            .replace(Regex("(?i)go[uû]t\s+mastic"), "")
+            .replace(Regex("""(?i)chewing[- ]gum"""), "")
+            .replace(Regex("""(?i)go[uû]t\s+mastic"""), "")
             .replace(Regex("""(?i)sans\s+sucre"""), "")
             .trim()
         val flavor = if ("mastic" in lower) "Damla Sakızlı " else ""
@@ -173,7 +173,7 @@ data class ECodeEntity(
         val (base, a, b) = m.destructured
         return listOf(codeNorm, codeNorm(base), codeNorm(base + a), codeNorm(base + b))
     }
-    val number get() = Regex("\\d+").find(kod)?.value?.toInt() ?: 0
+    val number get() = Regex("""\\d+""").find(kod)?.value?.toInt() ?: 0
 }
 
 @Entity(tableName = "barcode_products")
@@ -293,12 +293,12 @@ private val AllergenWords = listOf(
     "Badem" to "badem|almond", "Kaju" to "kaju|cashew",
     "Süt" to "sut(u|lu)?\\b|peynir ?alti|laktoz|milk\\b", "Soya" to "soya|soy\\b",
     "Gluten" to "gluten|bugday|arpa\\b|cavdar|yulaf|wheat", "Yumurta" to "yumurta|eggs?\\b", "Susam" to "susam|sesame"
-).map { (name, pattern) -> name to Regex("\\b($pattern)") }
+).map { (name, pattern) -> name to Regex("""\\b($pattern)""") }
 
 fun allergensInText(text: String): Pair<List<String>, List<String>> {
-    val parts = text.split(Regex("[.;!\n]+")).map(::fold)
-        .filterNot { Regex("icermez|yoktur|\\bfree\\b").containsMatchIn(it) }
-    val (traces, main) = parts.partition { Regex("eser|icerebilir|may contain|trace").containsMatchIn(it) }
+    val parts = text.split(Regex("""[.;!\n]+""")).map(::fold)
+        .filterNot { Regex("""icermez|yoktur|\\bfree\\b""").containsMatchIn(it) }
+    val (traces, main) = parts.partition { Regex("""eser|icerebilir|may contain|trace""").containsMatchIn(it) }
     fun find(list: List<String>) = AllergenWords.filter { (_, r) -> list.any(r::containsMatchIn) }.map { it.first }
     return find(main) to find(traces)
 }
@@ -318,7 +318,7 @@ data class AdditiveCard(val item: ECodeEntity, val labels: List<String>, val exa
 data class AdditiveResult(val cards: List<AdditiveCard>, val ambiguous: List<Pair<String, List<ECodeEntity>>>, val unverified: List<String>)
 
 fun groupAdditives(eslesme: String, all: List<ECodeEntity>): AdditiveResult {
-    fun main(s: String) = Regex("e\\d+").find(codeNorm(s))?.value
+    fun main(s: String) = Regex("""e\\d+""").find(codeNorm(s))?.value
     val found = eslesme.lines().filter { it.isNotBlank() }.map { line ->
         val tag = line.substringBefore('|')
         tag.substringAfter(':').uppercase(Locale.ROOT) to match(tag, all)
