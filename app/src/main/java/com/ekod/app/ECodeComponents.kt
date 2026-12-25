@@ -377,9 +377,9 @@ private fun WarningVectorIcon(type: WarningIconType, tint: Color, modifier: Modi
 fun ECodeHeaderCard(title: String, subtitle: String, modifier: Modifier = Modifier) {
     val p = LocalECodePalette.current
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = p.header,
-        border = BorderStroke(1.dp, p.accent.copy(alpha = 0.35f))) {
+        border = BorderStroke(1.dp, p.border)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, color = p.accent, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
+            Text(title, color = p.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, color = p.body, style = MaterialTheme.typography.bodyMedium)
         }
     }

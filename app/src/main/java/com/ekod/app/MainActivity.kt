@@ -295,7 +295,7 @@ fun CompactSearchBox(
                 enabled = onSearchClick != null,
                 modifier = Modifier.size(32.dp)
             ) {
-                SearchMagnifierIcon(tint = if (onSearchClick != null) p.accent else p.body)
+                SearchMagnifierIcon(tint = if (onSearchClick != null) p.title else p.body)
             }
         }
     }
@@ -326,8 +326,8 @@ fun FilterSheetButton(
     Surface(
         onClick = { showSheet = true },
         shape = RoundedCornerShape(8.dp),
-        color = if (isActive) p.accent.copy(alpha = 0.14f) else p.card,
-        border = BorderStroke(1.dp, if (isActive) p.accent else p.border),
+        color = if (isActive) p.title.copy(alpha = 0.10f) else p.card,
+        border = BorderStroke(1.dp, if (isActive) p.title.copy(alpha = 0.45f) else p.border),
         modifier = modifier.height(44.dp)
     ) {
         Row(
@@ -346,7 +346,7 @@ fun FilterSheetButton(
                 )
                 Text(
                     text = current?.buttonLabel ?: "",
-                    color = if (isActive) p.accent else p.title,
+                    color = p.title,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
@@ -355,7 +355,7 @@ fun FilterSheetButton(
             }
             Text(
                 text = "▾",
-                color = if (isActive) p.accent else p.body,
+                color = p.body,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -436,7 +436,7 @@ fun SelectorOptionSheet(
                         if (itemSelected) {
                             Text(
                                 text = "✓",
-                                color = p.accent,
+                                color = p.title,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium
                             )
@@ -543,7 +543,7 @@ fun App(vm: MainVm) {
                     ) {
                         Box(Modifier.weight(1f)) { Chips(listOf("kod" to "E kodları", "barkod" to "Barkod"), tab) { tab = it } }
                         IconButton(onClick = { vm.clearBackupStatus(); settings = true }) {
-                            ThreeDotsIcon(tint = p.accent)
+                            ThreeDotsIcon(tint = p.title)
                         }
                     }
                 }
@@ -604,8 +604,8 @@ fun App(vm: MainVm) {
                                 Surface(
                                     onClick = { showBlockSheet = true },
                                     shape = RoundedCornerShape(10.dp),
-                                    color = if (blockActive) p.accent.copy(alpha = 0.14f) else p.header,
-                                    border = BorderStroke(1.dp, if (blockActive) p.accent.copy(alpha = 0.65f) else p.border),
+                                    color = if (blockActive) p.title.copy(alpha = 0.10f) else p.header,
+                                    border = BorderStroke(1.dp, if (blockActive) p.title.copy(alpha = 0.45f) else p.border),
                                     modifier = Modifier.height(32.dp)
                                 ) {
                                     Row(
@@ -615,7 +615,7 @@ fun App(vm: MainVm) {
                                     ) {
                                         Text(
                                             text = currentBlock?.buttonLabel ?: "Tümü",
-                                            color = if (blockActive) p.accent else p.title,
+                                            color = p.title,
                                             fontWeight = FontWeight.SemiBold,
                                             style = MaterialTheme.typography.labelMedium,
                                             maxLines = 1,
@@ -624,7 +624,7 @@ fun App(vm: MainVm) {
                                         )
                                         Text(
                                             text = "▾",
-                                            color = if (blockActive) p.accent else p.body,
+                                            color = p.body,
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }
@@ -937,11 +937,11 @@ fun App(vm: MainVm) {
                                 )
                                 Surface(
                                     shape = RoundedCornerShape(999.dp),
-                                    color = p.accent.copy(alpha = 0.14f)
+                                    color = p.title.copy(alpha = 0.10f)
                                 ) {
                                     Text(
                                         text = "${vm.overrides.size} kayıt",
-                                        color = p.accent,
+                                        color = p.title,
                                         fontWeight = FontWeight.SemiBold,
                                         style = MaterialTheme.typography.labelSmall,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -956,12 +956,12 @@ fun App(vm: MainVm) {
                                 OutlinedButton(
                                     onClick = { exportLauncher.launch("ekod_overrides.json") },
                                     shape = RoundedCornerShape(10.dp),
-                                    border = BorderStroke(1.dp, p.accent),
+                                    border = BorderStroke(1.dp, p.title.copy(alpha = 0.45f)),
                                     modifier = Modifier.fillMaxWidth().height(44.dp)
                                 ) {
                                     Text(
                                         text = "Düzeltmeleri Yedekle",
-                                        color = p.accent,
+                                        color = p.title,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         softWrap = false,
@@ -989,7 +989,7 @@ fun App(vm: MainVm) {
                                 Text(
                                     text = status,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = p.accent
+                                    color = p.title
                                 )
                             }
                         }
@@ -1030,7 +1030,7 @@ fun App(vm: MainVm) {
             },
             confirmButton = {
                 TextButton(onClick = { settings = false }) {
-                    Text("Kapat", color = p.accent, fontWeight = FontWeight.SemiBold)
+                    Text("Kapat", color = p.title, fontWeight = FontWeight.SemiBold)
                 }
             }
         )
