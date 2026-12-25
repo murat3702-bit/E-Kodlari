@@ -566,7 +566,7 @@ fun App(vm: MainVm) {
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                SearchIcon(tint = p.body, modifier = Modifier.size(18.dp))
+                                SearchMagnifierIcon(tint = p.body, modifier = Modifier.size(18.dp))
                                 Box(Modifier.weight(1f)) {
                                     BasicTextField(
                                         value = query,
