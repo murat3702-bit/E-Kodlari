@@ -75,12 +75,12 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     fun clearBarcodeResult() { job?.cancel(); product = null; message = null; loading = false }
     fun clearBackupStatus() { backupStatus = null }
 
-    fun lookup(b: String) {
+    fun lookup(b: String, forceRefresh: Boolean = false) {
         job?.cancel(); product = null; message = null
         job = viewModelScope.launch {
             loading = true
             try {
-                product = repo.lookup(b, codes)
+                product = repo.lookup(b, codes, forceRefresh = forceRefresh)
                 if (product == null) message = "Bu barkod bulunamadı."
             } catch (e: CancellationException) {
                 throw e
@@ -670,6 +670,10 @@ fun App(vm: MainVm) {
                                 Info(p.ad.ifBlank { "Adsız ürün" }, sub)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TextButton(onClick = { editTarget = p }) { Text("Düzenle") }
+                                    TextButton(
+                                        enabled = !vm.loading,
+                                        onClick = { vm.lookup(p.barkod, forceRefresh = true) }
+                                    ) { Text("Veriyi tazele") }
                                     if (hasOverride) {
                                         TextButton(onClick = { vm.removeOverride(p.barkod) }) { Text("Orijinale dön") }
                                     }
