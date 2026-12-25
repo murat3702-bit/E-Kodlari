@@ -704,7 +704,7 @@ fun App(vm: MainVm) {
     val detailState = rememberSaveable(detail, saver = LazyListState.Saver) { LazyListState() }
 
     Scaffold(
-        containerColor = Color.Transparent
+        containerColor = MaterialTheme.colorScheme.background
     ) { pad ->
         Box(
             modifier = Modifier
