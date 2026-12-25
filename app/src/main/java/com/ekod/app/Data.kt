@@ -211,6 +211,7 @@ data class Meta(@PrimaryKey val id: Int, val version: Int)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putBlocks(x: List<BlockEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putMeta(x: Meta)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putProduct(x: BarcodeProductEntity)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun putProductsIfAbsent(x: List<BarcodeProductEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putOverride(x: BarcodeOverrideEntity)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putOverrides(x: List<BarcodeOverrideEntity>)
     @Query("DELETE FROM barcode_overrides WHERE barkod=:b") suspend fun deleteOverride(b: String)
@@ -438,10 +439,27 @@ class Repo(private val ctx: Context) {
                 )
             }
         }
+        val seededProducts = readSeedProducts()
         db.withTransaction {
-            dao.clearCodes(); dao.clearBlocks(); dao.clearProducts()
+            dao.clearCodes(); dao.clearBlocks()
             dao.putBlocks(blocks); dao.putCodes(codes); dao.putMeta(Meta(0, m.schema_version))
+            if (seededProducts.isNotEmpty()) {
+                dao.putProductsIfAbsent(seededProducts)
+            }
         }
+    }
+
+    private fun readSeedProducts(): List<BarcodeProductEntity> {
+        val raw = runCatching {
+            ctx.assets.open("e_codes/products_seed.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.getOrNull() ?: return emptyList()
+        val type = object : TypeToken<List<BarcodeProductEntity>>() {}.type
+        return runCatching {
+            gson.fromJson<List<BarcodeProductEntity>?>(raw, type)
+                .orEmpty()
+                .filter { it.barkod.isNotBlank() }
+                .map { it.copy(barkod = it.barkod.trim()) }
+        }.getOrDefault(emptyList())
     }
 
     private suspend fun writeAutoBackup() {
@@ -489,10 +507,10 @@ class Repo(private val ctx: Context) {
         return parsed.size
     }
 
-    suspend fun lookup(barcode: String, all: List<ECodeEntity>): BarcodeProductEntity? {
+    suspend fun lookup(barcode: String, all: List<ECodeEntity>, forceRefresh: Boolean = false): BarcodeProductEntity? {
         val ov = dao.override(barcode)
         val cached = dao.product(barcode)
-        if (cached != null && System.currentTimeMillis() - cached.cekilme < TimeUnit.DAYS.toMillis(7)) {
+        if (cached != null && !forceRefresh) {
             val normalized = cached.copy(
                 icindekiler = translateIngredientsIfEnglish(cached.icindekiler),
                 besin = cached.besin.lines().joinToString("\n") { it.trimStart() }
