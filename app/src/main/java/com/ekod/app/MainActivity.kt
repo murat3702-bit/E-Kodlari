@@ -222,44 +222,44 @@ fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) ->
 }
 
 @Composable
-fun SettingsGearIcon(tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.size(22.dp)) {
-        val sw = 1.9.dp.toPx()
-        val c = Offset(size.width / 2f, size.height / 2f)
-        val outerR = size.minDimension * 0.31f
-        val innerR = size.minDimension * 0.13f
-        drawCircle(tint, radius = innerR, center = c, style = Stroke(width = sw))
-        for (i in 0 until 6) {
-            val angle = Math.toRadians((i * 60).toDouble())
-            val cos = Math.cos(angle).toFloat()
-            val sin = Math.sin(angle).toFloat()
-            val p1 = Offset(c.x + cos * (outerR - 1.dp.toPx()), c.y + sin * (outerR - 1.dp.toPx()))
-            val p2 = Offset(c.x + cos * (outerR + 2.4.dp.toPx()), c.y + sin * (outerR + 2.4.dp.toPx()))
-            drawLine(tint, start = p1, end = p2, strokeWidth = sw * 1.4f, cap = StrokeCap.Round)
+fun HamburgerMenuIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(26.dp)) {
+        val sw = 2.4.dp.toPx()
+        val w = size.width
+        val h = size.height
+        val xStart = w * 0.16f
+        val xEnd = w * 0.84f
+        listOf(0.26f, 0.50f, 0.74f).forEach { yRatio ->
+            drawLine(
+                color = tint,
+                start = Offset(xStart, h * yRatio),
+                end = Offset(xEnd, h * yRatio),
+                strokeWidth = sw,
+                cap = StrokeCap.Round
+            )
         }
-        drawCircle(tint, radius = outerR, center = c, style = Stroke(width = sw * 0.85f))
     }
 }
 
 @Composable
 fun HomeNavIcon(tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.size(22.dp)) {
-        val sw = 2.dp.toPx()
+    Canvas(modifier = modifier.size(26.dp)) {
+        val sw = 2.4.dp.toPx()
         val w = size.width
         val h = size.height
         val path = androidx.compose.ui.graphics.Path().apply {
-            moveTo(w * 0.18f, h * 0.48f)
-            lineTo(w * 0.50f, h * 0.18f)
-            lineTo(w * 0.82f, h * 0.48f)
-            lineTo(w * 0.82f, h * 0.82f)
-            lineTo(w * 0.18f, h * 0.82f)
+            moveTo(w * 0.16f, h * 0.48f)
+            lineTo(w * 0.50f, h * 0.16f)
+            lineTo(w * 0.84f, h * 0.48f)
+            lineTo(w * 0.84f, h * 0.84f)
+            lineTo(w * 0.16f, h * 0.84f)
             close()
         }
         drawPath(path, color = tint, style = Stroke(width = sw, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         drawLine(
             tint,
             start = Offset(w * 0.50f, h * 0.62f),
-            end = Offset(w * 0.50f, h * 0.78f),
+            end = Offset(w * 0.50f, h * 0.80f),
             strokeWidth = sw,
             cap = StrokeCap.Round
         )
@@ -268,11 +268,11 @@ fun HomeNavIcon(tint: Color, modifier: Modifier = Modifier) {
 
 @Composable
 fun BarcodeFrameIcon(tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.size(26.dp)) {
-        val sw = 2.4.dp.toPx()
+    Canvas(modifier = modifier.size(30.dp)) {
+        val sw = 2.6.dp.toPx()
         val w = size.width
         val h = size.height
-        val r = 5.dp.toPx()
+        val r = 6.dp.toPx()
         drawRoundRect(
             color = tint,
             topLeft = Offset(w * 0.14f, h * 0.16f),
@@ -308,14 +308,14 @@ fun FloatingBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp),
-            shape = RoundedCornerShape(28.dp),
+                .height(72.dp),
+            shape = RoundedCornerShape(32.dp),
             color = barColor,
             border = BorderStroke(1.dp, p.border.copy(alpha = 0.85f)),
             shadowElevation = 10.dp
@@ -323,7 +323,7 @@ fun FloatingBottomBar(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -331,16 +331,16 @@ fun FloatingBottomBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .clickable(onClick = onHome)
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     HomeNavIcon(tint = if (homeActive) activeTint else inactiveTint)
                     Box(
                         modifier = Modifier
-                            .size(5.dp)
+                            .size(6.dp)
                             .clip(CircleShape)
                             .background(if (homeActive) activeTint else Color.Transparent)
                     )
@@ -350,14 +350,14 @@ fun FloatingBottomBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .clickable(onClick = onScan)
                         .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Surface(
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(54.dp),
                         shape = CircleShape,
                         color = activeTint
                     ) {
@@ -367,7 +367,7 @@ fun FloatingBottomBar(
                     }
                     Box(
                         modifier = Modifier
-                            .size(4.dp)
+                            .size(5.dp)
                             .clip(CircleShape)
                             .background(if (scanActive) activeTint else Color.Transparent)
                     )
@@ -376,16 +376,16 @@ fun FloatingBottomBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .clickable(onClick = onSettings)
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    SettingsGearIcon(tint = inactiveTint)
+                    HamburgerMenuIcon(tint = inactiveTint)
                     Box(
                         modifier = Modifier
-                            .size(5.dp)
+                            .size(6.dp)
                             .clip(CircleShape)
                             .background(Color.Transparent)
                     )
