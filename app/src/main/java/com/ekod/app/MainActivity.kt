@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -361,65 +362,84 @@ fun FilterSheetButton(
     }
 
     if (showSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showSheet = false },
-            containerColor = p.header,
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+        SelectorOptionSheet(
+            title = sheetTitle,
+            options = options,
+            selectedId = selectedId,
+            onSelect = onSelect,
+            onDismiss = { showSheet = false }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SelectorOptionSheet(
+    title: String,
+    options: List<SelectorOption>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val p = LocalECodePalette.current
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = p.header,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = sheetTitle,
-                    color = p.title,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-                )
-                options.forEach { opt ->
-                    val itemSelected = opt.id == selectedId
-                    Surface(
-                        onClick = {
-                            onSelect(opt.id)
-                            showSheet = false
-                        },
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (itemSelected) p.accent.copy(alpha = 0.14f) else p.card,
-                        border = BorderStroke(1.dp, if (itemSelected) p.accent else p.border),
-                        modifier = Modifier.fillMaxWidth()
+            Text(
+                text = title,
+                color = p.title,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+            )
+            options.forEach { opt ->
+                val itemSelected = opt.id == selectedId
+                Surface(
+                    onClick = {
+                        onSelect(opt.id)
+                        onDismiss()
+                    },
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (itemSelected) p.accent.copy(alpha = 0.14f) else p.card,
+                    border = BorderStroke(1.dp, if (itemSelected) p.accent else p.border),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = opt.title,
+                                color = if (itemSelected) p.accent else p.title,
+                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            opt.subtitle?.let { sub ->
                                 Text(
-                                    text = opt.title,
-                                    color = if (itemSelected) p.accent else p.title,
-                                    fontWeight = FontWeight.SemiBold,
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                                opt.subtitle?.let { sub ->
-                                    Text(
-                                        text = sub,
-                                        color = p.body,
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                }
-                            }
-                            if (itemSelected) {
-                                Text(
-                                    text = "✓",
-                                    color = p.accent,
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleMedium
+                                    text = sub,
+                                    color = p.body,
+                                    style = MaterialTheme.typography.bodySmall
                                 )
                             }
+                        }
+                        if (itemSelected) {
+                            Text(
+                                text = "✓",
+                                color = p.accent,
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium
+                            )
                         }
                     }
                 }
@@ -529,24 +549,97 @@ fun App(vm: MainVm) {
                 }
                 if (tab == "kod") {
                     item {
-                        CompactSearchBox(
-                            value = query,
-                            onValueChange = { query = it },
-                            placeholder = "Kod, ad, kaynak veya risk ara",
-                            modifier = Modifier.focusRequester(focus),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
-                        )
-                    }
-
-                    item {
-                        FilterSheetButton(
-                            prefix = "Kod Aralığı",
-                            sheetTitle = "Kod Aralığı Seçin",
-                            options = blockOptions,
-                            selectedId = block,
-                            onSelect = { newBlock -> vm.pickBlock(newBlock) },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        val p = LocalECodePalette.current
+                        var showBlockSheet by remember { mutableStateOf(false) }
+                        val currentBlock = blockOptions.find { it.id == block } ?: blockOptions.firstOrNull()
+                        val blockActive = block != "all_blocks"
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            color = p.card,
+                            border = BorderStroke(1.dp, p.border.copy(alpha = 0.85f))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                SearchIcon(tint = p.body, modifier = Modifier.size(18.dp))
+                                Box(Modifier.weight(1f)) {
+                                    BasicTextField(
+                                        value = query,
+                                        onValueChange = { query = it },
+                                        singleLine = true,
+                                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = p.title),
+                                        cursorBrush = SolidColor(p.accent),
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                                        decorationBox = { inner ->
+                                            if (query.isEmpty()) {
+                                                Text(
+                                                    "Kod, ad veya kaynak ara",
+                                                    color = p.body,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                            inner()
+                                        }
+                                    )
+                                }
+                                if (query.isNotEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(CircleShape)
+                                            .clickable { query = "" }
+                                            .padding(4.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("✕", color = p.body, style = MaterialTheme.typography.labelLarge)
+                                    }
+                                }
+                                Surface(
+                                    onClick = { showBlockSheet = true },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (blockActive) p.accent.copy(alpha = 0.14f) else p.header,
+                                    border = BorderStroke(1.dp, if (blockActive) p.accent.copy(alpha = 0.65f) else p.border),
+                                    modifier = Modifier.height(32.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = currentBlock?.buttonLabel ?: "Tümü",
+                                            color = if (blockActive) p.accent else p.title,
+                                            fontWeight = FontWeight.SemiBold,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = "▾",
+                                            color = if (blockActive) p.accent else p.body,
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (showBlockSheet) {
+                            SelectorOptionSheet(
+                                title = "Kod Aralığı Seçin",
+                                options = blockOptions,
+                                selectedId = block,
+                                onSelect = { newBlock -> vm.pickBlock(newBlock) },
+                                onDismiss = { showBlockSheet = false }
+                            )
+                        }
                     }
 
                     if (query.isBlank() && block != "all_blocks") {
@@ -597,37 +690,42 @@ fun App(vm: MainVm) {
                                         { vm.lookup(barcode) }
                                     } else null
                                 )
-                                Row(
+                                Column(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    FilledTonalButton(
-                                        onClick = { if (canSearch) vm.lookup(barcode) },
-                                        enabled = canSearch,
-                                        shape = RoundedCornerShape(8.dp),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                                        modifier = Modifier.weight(1f).height(38.dp)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("Sorgula", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                                    }
-                                    OutlinedButton(
-                                        onClick = { scan = true },
-                                        shape = RoundedCornerShape(8.dp),
-                                        border = BorderStroke(1.dp, p.border),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                                        modifier = Modifier.weight(1f).height(38.dp)
-                                    ) {
-                                        Text("Kamerayla tara", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                                        FilledTonalButton(
+                                            onClick = { if (canSearch) vm.lookup(barcode) },
+                                            enabled = canSearch,
+                                            shape = RoundedCornerShape(8.dp),
+                                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                                            modifier = Modifier.weight(1f).height(40.dp)
+                                        ) {
+                                            Text("Sorgula", maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold)
+                                        }
+                                        OutlinedButton(
+                                            onClick = { scan = true },
+                                            shape = RoundedCornerShape(8.dp),
+                                            border = BorderStroke(1.dp, p.border),
+                                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                                            modifier = Modifier.weight(1.35f).height(40.dp)
+                                        ) {
+                                            Text("Kamerayla tara", maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold)
+                                        }
                                     }
                                     OutlinedButton(
                                         onClick = { tab = "kod"; query = ""; focusAsk++ },
                                         shape = RoundedCornerShape(8.dp),
                                         border = BorderStroke(1.dp, p.border),
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                        modifier = Modifier.height(38.dp)
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                        modifier = Modifier.fillMaxWidth().height(36.dp)
                                     ) {
-                                        Text("E kodu", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                        Text("E kodu listesinde ara", maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelLarge)
                                     }
                                 }
                             }
