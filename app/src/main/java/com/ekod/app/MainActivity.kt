@@ -224,69 +224,73 @@ fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) ->
 @Composable
 fun HamburgerMenuIcon(tint: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(26.dp)) {
-        val sw = 2.4.dp.toPx()
-        val w = size.width
-        val h = size.height
-        val xStart = w * 0.16f
-        val xEnd = w * 0.84f
-        listOf(0.26f, 0.50f, 0.74f).forEach { yRatio ->
+        listOf(-7f, 0f, 7f).forEach { y ->
             drawLine(
                 color = tint,
-                start = Offset(xStart, h * yRatio),
-                end = Offset(xEnd, h * yRatio),
-                strokeWidth = sw,
+                start = Offset(center.x - 11.dp.toPx(), center.y + y.dp.toPx()),
+                end = Offset(center.x + 11.dp.toPx(), center.y + y.dp.toPx()),
+                strokeWidth = 2.dp.toPx(),
                 cap = StrokeCap.Round
             )
         }
     }
 }
 
+// Koordinatlar ikonun merkezine göre dp cinsindendir.
 @Composable
 fun HomeNavIcon(tint: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(26.dp)) {
-        val sw = 2.4.dp.toPx()
-        val w = size.width
-        val h = size.height
-        val path = androidx.compose.ui.graphics.Path().apply {
-            moveTo(w * 0.16f, h * 0.48f)
-            lineTo(w * 0.50f, h * 0.16f)
-            lineTo(w * 0.84f, h * 0.48f)
-            lineTo(w * 0.84f, h * 0.84f)
-            lineTo(w * 0.16f, h * 0.84f)
+        fun x(v: Float) = center.x + v.dp.toPx()
+        fun y(v: Float) = center.y + v.dp.toPx()
+        val house = androidx.compose.ui.graphics.Path().apply {
+            moveTo(x(-1.8f), y(-11f))
+            cubicTo(x(-0.6f), y(-11.9f), x(0.6f), y(-11.9f), x(1.8f), y(-11f))
+            lineTo(x(9.8f), y(-6f))
+            cubicTo(x(11.2f), y(-5.1f), x(11.7f), y(-4.2f), x(11.7f), y(-2.6f))
+            lineTo(x(11.7f), y(5f))
+            cubicTo(x(11.7f), y(10.2f), x(10f), y(11.7f), x(5f), y(11.7f))
+            lineTo(x(-5f), y(11.7f))
+            cubicTo(x(-10f), y(11.7f), x(-11.7f), y(10.2f), x(-11.7f), y(5f))
+            lineTo(x(-11.7f), y(-2.6f))
+            cubicTo(x(-11.7f), y(-4.2f), x(-11.2f), y(-5.1f), x(-9.8f), y(-6f))
             close()
         }
-        drawPath(path, color = tint, style = Stroke(width = sw, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-        drawLine(
-            tint,
-            start = Offset(w * 0.50f, h * 0.62f),
-            end = Offset(w * 0.50f, h * 0.80f),
-            strokeWidth = sw,
-            cap = StrokeCap.Round
-        )
+        val sw = 1.9.dp.toPx()
+        drawPath(house, color = tint, style = Stroke(width = sw, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawLine(tint, Offset(x(0f), y(3.6f)), Offset(x(0f), y(6.6f)), strokeWidth = sw, cap = StrokeCap.Round)
     }
 }
 
+/** Dolu yuvarlak kare; içindeki tarama köşeleri ve çizgi [cutout] rengiyle çizilir. */
 @Composable
-fun BarcodeFrameIcon(tint: Color, modifier: Modifier = Modifier) {
+fun BarcodeFrameIcon(tint: Color, cutout: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(30.dp)) {
-        val sw = 2.6.dp.toPx()
-        val w = size.width
-        val h = size.height
-        val r = 6.dp.toPx()
-        drawRoundRect(
-            color = tint,
-            topLeft = Offset(w * 0.14f, h * 0.16f),
-            size = androidx.compose.ui.geometry.Size(w * 0.72f, h * 0.68f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
-            style = Stroke(width = sw)
-        )
-        drawLine(
-            tint,
-            start = Offset(w * 0.24f, h * 0.50f),
-            end = Offset(w * 0.76f, h * 0.50f),
-            strokeWidth = sw,
-            cap = StrokeCap.Round
-        )
+        fun x(v: Float) = center.x + v.dp.toPx()
+        fun y(v: Float) = center.y + v.dp.toPx()
+        val squircle = androidx.compose.ui.graphics.Path().apply {
+            moveTo(x(-4f), y(-15f))
+            lineTo(x(4f), y(-15f))
+            cubicTo(x(12.5f), y(-15f), x(15f), y(-12.5f), x(15f), y(-4f))
+            lineTo(x(15f), y(4f))
+            cubicTo(x(15f), y(12.5f), x(12.5f), y(15f), x(4f), y(15f))
+            lineTo(x(-4f), y(15f))
+            cubicTo(x(-12.5f), y(15f), x(-15f), y(12.5f), x(-15f), y(4f))
+            lineTo(x(-15f), y(-4f))
+            cubicTo(x(-15f), y(-12.5f), x(-12.5f), y(-15f), x(-4f), y(-15f))
+            close()
+        }
+        drawPath(squircle, color = tint)
+        val sw = 2.dp.toPx()
+        listOf(-1f to -1f, 1f to -1f, -1f to 1f, 1f to 1f).forEach { (sx, sy) ->
+            val corner = androidx.compose.ui.graphics.Path().apply {
+                moveTo(x(sx * 10.5f), y(sy * 4.5f))
+                lineTo(x(sx * 10.5f), y(sy * 5.5f))
+                cubicTo(x(sx * 10.5f), y(sy * 9f), x(sx * 9f), y(sy * 10.5f), x(sx * 5.5f), y(sy * 10.5f))
+                lineTo(x(sx * 3f), y(sy * 10.5f))
+            }
+            drawPath(corner, color = cutout, style = Stroke(width = sw, cap = StrokeCap.Round))
+        }
+        drawLine(cutout, Offset(x(-10.5f), y(0f)), Offset(x(10.5f), y(0f)), strokeWidth = sw, cap = StrokeCap.Round)
     }
 }
 
@@ -300,7 +304,7 @@ fun FloatingBottomBar(
 ) {
     val p = LocalECodePalette.current
     val isDark = p.card == DarkPalette.card
-    val barColor = if (isDark) Color(0xFF141816) else Color(0xFFF4F6F5)
+    val barColor = if (isDark) Color(0xFF222A27) else Color(0xFFE4EDE9)
     val inactiveTint = p.body.copy(alpha = 0.72f)
     val activeTint = p.accent
 
@@ -316,8 +320,8 @@ fun FloatingBottomBar(
                 .fillMaxWidth()
                 .height(70.dp),
             shape = RoundedCornerShape(35.dp),
-            color = barColor.copy(alpha = 0.96f),
-            border = BorderStroke(1.dp, p.border.copy(alpha = 0.9f)),
+            color = barColor,
+            border = BorderStroke(1.dp, if (isDark) Color(0xFF3D4A45) else Color(0xFFBCCDC6)),
             shadowElevation = 14.dp
         ) {
             Row(
@@ -335,12 +339,12 @@ fun FloatingBottomBar(
                         .clickable(onClick = onHome)
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     HomeNavIcon(tint = if (homeActive) activeTint else inactiveTint)
                     Box(
                         modifier = Modifier
-                            .size(6.dp)
+                            .size(5.dp)
                             .clip(CircleShape)
                             .background(if (homeActive) activeTint else Color.Transparent)
                     )
@@ -357,12 +361,15 @@ fun FloatingBottomBar(
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Surface(
-                        modifier = Modifier.size(54.dp),
+                        modifier = Modifier.size(52.dp),
                         shape = CircleShape,
                         color = activeTint
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            BarcodeFrameIcon(tint = if (isDark) Color(0xFF0A1410) else Color.White)
+                            BarcodeFrameIcon(
+                                tint = if (isDark) Color(0xFF0A1410) else Color.White,
+                                cutout = activeTint
+                            )
                         }
                     }
                     Box(
@@ -380,12 +387,12 @@ fun FloatingBottomBar(
                         .clickable(onClick = onSettings)
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     HamburgerMenuIcon(tint = inactiveTint)
                     Box(
                         modifier = Modifier
-                            .size(6.dp)
+                            .size(5.dp)
                             .clip(CircleShape)
                             .background(Color.Transparent)
                     )
