@@ -308,17 +308,17 @@ fun FloatingBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(72.dp),
-            shape = RoundedCornerShape(32.dp),
-            color = barColor,
-            border = BorderStroke(1.dp, p.border.copy(alpha = 0.85f)),
-            shadowElevation = 10.dp
+                .height(70.dp),
+            shape = RoundedCornerShape(35.dp),
+            color = barColor.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, p.border.copy(alpha = 0.9f)),
+            shadowElevation = 14.dp
         ) {
             Row(
                 modifier = Modifier
@@ -704,31 +704,24 @@ fun App(vm: MainVm) {
     val detailState = rememberSaveable(detail, saver = LazyListState.Saver) { LazyListState() }
 
     Scaffold(
-        bottomBar = {
-            if (!scan) {
-                FloatingBottomBar(
-                    activeTab = tab,
-                    onHome = {
-                        detail = null
-                        query = ""
-                        tab = "kod"
-                        uiScope.launch { listState.scrollToItem(0) }
-                    },
-                    onScan = { detail = null; tab = "barkod"; scan = true },
-                    onSettings = { vm.clearBackupStatus(); settings = true }
-                )
-            }
-        }
+        containerColor = Color.Transparent
     ) { pad ->
-        LaunchedEffect(tab) {
-            if (tab == "kod" && detail == null) listState.scrollToItem(0)
-        }
-        LazyColumn(
-            state = if (selected != null) detailState else listState,
-            modifier = Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
-            contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 10.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = pad.calculateTopPadding())
+                .consumeWindowInsets(pad)
+                .imePadding()
         ) {
+            LaunchedEffect(tab) {
+                if (tab == "kod" && detail == null) listState.scrollToItem(0)
+            }
+            LazyColumn(
+                state = if (selected != null) detailState else listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 10.dp, bottom = 116.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
             vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
             if (selected != null) {
                 item {
@@ -922,6 +915,21 @@ fun App(vm: MainVm) {
                         item { Text("Ürün verisi: Open Food Facts (ODbL)", style = MaterialTheme.typography.bodySmall) }
                     }
                 }
+            }
+            }
+            if (!scan) {
+                FloatingBottomBar(
+                    activeTab = tab,
+                    onHome = {
+                        detail = null
+                        query = ""
+                        tab = "kod"
+                        uiScope.launch { listState.scrollToItem(0) }
+                    },
+                    onScan = { detail = null; tab = "barkod"; scan = true },
+                    onSettings = { vm.clearBackupStatus(); settings = true },
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
             }
         }
     }
