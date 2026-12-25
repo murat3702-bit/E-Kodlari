@@ -16,6 +16,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -565,65 +567,82 @@ fun App(vm: MainVm) {
                     items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
                 } else {
                     item {
-                        CompactSearchBox(
-                            value = barcode,
-                            onValueChange = { barcode = it.filter(Char::isDigit).take(14) },
-                            placeholder = "Barkod numarası",
-                            modifier = Modifier.focusRequester(focus),
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Search
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onSearch = {
-                                    if (barcode.length >= 8 && !vm.loading) vm.lookup(barcode)
-                                }
-                            ),
-                            onSearchClick = if (barcode.length >= 8 && !vm.loading) {
-                                { vm.lookup(barcode) }
-                            } else null
-                        )
-                    }
-                    item {
                         val p = LocalECodePalette.current
                         val canSearch = barcode.length >= 8 && !vm.loading
-                        Row(
+                        Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            color = p.card,
+                            border = BorderStroke(1.dp, p.border)
                         ) {
-                            FilterChip(
-                                selected = canSearch,
-                                onClick = { if (canSearch) vm.lookup(barcode) },
-                                enabled = canSearch,
-                                shape = RoundedCornerShape(8.dp),
-                                label = {
-                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                        Text("Sorgula", fontWeight = FontWeight.SemiBold)
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                CompactSearchBox(
+                                    value = barcode,
+                                    onValueChange = { barcode = it.filter(Char::isDigit).take(14) },
+                                    placeholder = "Barkod numarası (8–14 hane)",
+                                    modifier = Modifier.focusRequester(focus),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number,
+                                        imeAction = ImeAction.Search
+                                    ),
+                                    keyboardActions = KeyboardActions(
+                                        onSearch = {
+                                            if (barcode.length >= 8 && !vm.loading) vm.lookup(barcode)
+                                        }
+                                    ),
+                                    onSearchClick = if (barcode.length >= 8 && !vm.loading) {
+                                        { vm.lookup(barcode) }
+                                    } else null
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    FilledTonalButton(
+                                        onClick = { if (canSearch) vm.lookup(barcode) },
+                                        enabled = canSearch,
+                                        shape = RoundedCornerShape(8.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                        modifier = Modifier.weight(1f).height(38.dp)
+                                    ) {
+                                        Text("Sorgula", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
                                     }
-                                },
-                                modifier = Modifier.weight(1f).height(40.dp)
-                            )
-                            FilterChip(
-                                selected = false,
-                                onClick = { scan = true },
-                                shape = RoundedCornerShape(8.dp),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = false,
-                                    borderColor = p.border
-                                ),
-                                label = {
-                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                        Text("Kamerayla tara", fontWeight = FontWeight.SemiBold)
+                                    OutlinedButton(
+                                        onClick = { scan = true },
+                                        shape = RoundedCornerShape(8.dp),
+                                        border = BorderStroke(1.dp, p.border),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                                        modifier = Modifier.weight(1f).height(38.dp)
+                                    ) {
+                                        Text("Kamerayla tara", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
                                     }
-                                },
-                                modifier = Modifier.weight(1f).height(40.dp)
-                            )
+                                    OutlinedButton(
+                                        onClick = { tab = "kod"; query = ""; focusAsk++ },
+                                        shape = RoundedCornerShape(8.dp),
+                                        border = BorderStroke(1.dp, p.border),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                        modifier = Modifier.height(38.dp)
+                                    ) {
+                                        Text("E kodu", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                            }
                         }
                     }
                     if (vm.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                    vm.message?.let { item { Text(it) } }
-                    item { TextButton({ tab = "kod"; query = ""; focusAsk++ }) { Text("E kodu ile ara") } }
+                    vm.message?.let { item { Info("Bilgi", it) } }
+                    if (vm.product == null && !vm.loading && vm.message == null) {
+                        item {
+                            Info(
+                                "Barkod ile hızlı kontrol",
+                                "8–14 haneli barkod girin veya kamerayla tarayın. Sorgulanan ürünler cihazda kalıcı saklanır ve yerel düzeltmeleriniz korunur."
+                            )
+                        }
+                    }
                     vm.product?.let { p ->
                         val hasOverride = vm.overrides.containsKey(p.barkod)
                         item {
@@ -632,16 +651,20 @@ fun App(vm: MainVm) {
                                 append("Barkod: ").append(p.barkod)
                                 if (hasOverride) append("\nYerel düzeltme aktif")
                             }
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Info(p.ad.ifBlank { "Adsız ürün" }, sub)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TextButton(onClick = { editTarget = p }) { Text("Düzenle") }
+                                @OptIn(ExperimentalLayoutApi::class)
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    TextButton(onClick = { editTarget = p }) { Text("Düzenle", maxLines = 1, softWrap = false) }
                                     TextButton(
                                         enabled = !vm.loading,
                                         onClick = { vm.lookup(p.barkod, forceRefresh = true) }
-                                    ) { Text("Veriyi tazele") }
+                                    ) { Text("Veriyi tazele", maxLines = 1, softWrap = false) }
                                     if (hasOverride) {
-                                        TextButton(onClick = { vm.removeOverride(p.barkod) }) { Text("Orijinale dön") }
+                                        TextButton(onClick = { vm.removeOverride(p.barkod) }) { Text("Orijinale dön", maxLines = 1, softWrap = false) }
                                     }
                                 }
                             }
