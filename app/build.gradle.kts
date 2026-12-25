@@ -15,8 +15,8 @@ android {
         applicationId = "com.ekod.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 64
-        versionName = "1.63"
+        versionCode = 65
+        versionName = "1.64"
         val buildYear = providers.environmentVariable("BUILD_YEAR").orNull
             ?: Calendar.getInstance().get(Calendar.YEAR).toString()
         buildConfigField("String", "APP_VERSION_NAME", "\"${versionName}\"")
