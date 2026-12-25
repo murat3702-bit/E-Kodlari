@@ -181,20 +181,45 @@ class MainActivity : ComponentActivity() {
 private const val LEGAL = "Güncel mevzuat ve ADI/TWI değerleri için Türk Gıda Kodeksi ve EFSA kayıtları esas alınır. Bu uygulama bilgilendirme amaçlıdır, tıbbi tavsiye değildir."
 
 @Composable
-fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) -> Unit) =
+fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) -> Unit) {
+    val p = LocalECodePalette.current
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items.forEach { (id, label) ->
+            val active = id == selected
             FilterChip(
-                selected = id == selected,
+                selected = active,
                 onClick = { pick(id) },
-                label = { Text(label, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
-                shape = RoundedCornerShape(8.dp)
+                label = {
+                    Text(
+                        label,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
+                    )
+                },
+                shape = RoundedCornerShape(8.dp),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = p.card,
+                    labelColor = p.body.copy(alpha = 0.72f),
+                    selectedContainerColor = p.accent.copy(alpha = 0.14f),
+                    selectedLabelColor = p.accent
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = active,
+                    borderColor = p.body.copy(alpha = 0.35f),
+                    selectedBorderColor = p.accent,
+                    borderWidth = 1.dp,
+                    selectedBorderWidth = 1.2.dp
+                )
             )
         }
     }
+}
 
 @Composable
 fun ThreeDotsIcon(tint: Color, modifier: Modifier = Modifier) {
@@ -703,6 +728,12 @@ fun App(vm: MainVm) {
                                             onClick = { if (canSearch) vm.lookup(barcode) },
                                             enabled = canSearch,
                                             shape = RoundedCornerShape(8.dp),
+                                            colors = ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = p.title.copy(alpha = 0.12f),
+                                                contentColor = p.title,
+                                                disabledContainerColor = p.card,
+                                                disabledContentColor = p.body.copy(alpha = 0.45f)
+                                            ),
                                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                                             modifier = Modifier.weight(1f).height(40.dp)
                                         ) {
@@ -902,11 +933,26 @@ fun App(vm: MainVm) {
                                                     text = mode,
                                                     maxLines = 1,
                                                     softWrap = false,
-                                                    overflow = TextOverflow.Ellipsis
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    fontWeight = if (selectedMode) FontWeight.SemiBold else FontWeight.Normal
                                                 )
                                             }
                                         },
                                         shape = RoundedCornerShape(8.dp),
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            containerColor = p.card,
+                                            labelColor = p.body.copy(alpha = 0.72f),
+                                            selectedContainerColor = p.accent.copy(alpha = 0.14f),
+                                            selectedLabelColor = p.accent
+                                        ),
+                                        border = FilterChipDefaults.filterChipBorder(
+                                            enabled = true,
+                                            selected = selectedMode,
+                                            borderColor = p.body.copy(alpha = 0.35f),
+                                            selectedBorderColor = p.accent,
+                                            borderWidth = 1.dp,
+                                            selectedBorderWidth = 1.2.dp
+                                        ),
                                         modifier = Modifier.weight(1f)
                                     )
                                 }

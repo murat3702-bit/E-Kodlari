@@ -445,7 +445,7 @@ fun Info(title: String, body: String, highlightRisk: Boolean = false) {
     }
     val titleColor = when {
         hasWarning -> if (isDark) Color(0xFFFF6B6B) else Color(0xFFC62828)
-        else -> p.accent
+        else -> p.title
     }
 
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = p.card,
