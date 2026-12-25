@@ -416,7 +416,16 @@ class Repo(private val ctx: Context) {
 
     suspend fun importIfNeeded() {
         val m = asset<Manifest>("manifest.json")
-        if (dao.version() == m.schema_version) return
+        val currentVersion = dao.version()
+        if (currentVersion == m.schema_version) {
+            if (dao.overrides().isEmpty() && autoBackupFile.exists()) {
+                runCatching { importOverridesJson(autoBackupFile.readText(Charsets.UTF_8)) }
+            }
+            return
+        }
+        if (dao.overrides().isNotEmpty() && !autoBackupFile.exists()) {
+            runCatching { exportOverridesJson() }
+        }
         val blocks = mutableListOf<BlockEntity>()
         val codes = m.blocks.flatMapIndexed { i, b ->
             val f = asset<BlockFile>(b.file)

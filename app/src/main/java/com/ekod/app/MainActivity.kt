@@ -915,14 +915,24 @@ fun App(vm: MainVm) {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(LEGAL, style = MaterialTheme.typography.bodySmall, color = p.body, softWrap = true)
-                            Text(
-                                text = "Yapım Murat BOSTANCI®\n${BuildConfig.BUILD_YEAR}\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = p.body,
-                                maxLines = 2,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "Yapım Murat BOSTANCI®",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = p.body,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${BuildConfig.BUILD_YEAR} · Ver. ${BuildConfig.APP_VERSION_NAME}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = p.body,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
                 }
