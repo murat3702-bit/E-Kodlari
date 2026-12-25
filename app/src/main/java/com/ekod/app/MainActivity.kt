@@ -2,9 +2,11 @@ package com.ekod.app
 
 import android.app.Application
 import android.graphics.Color as AColor
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.*
 import androidx.activity.compose.*
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -41,27 +43,104 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     var savedBlock by mutableStateOf(prefs.getString("block_id", "100_199")!!); private set
     var codes by mutableStateOf(emptyList<ECodeEntity>()); private set
     var blocks by mutableStateOf(emptyList<BlockEntity>()); private set
+    var overrides by mutableStateOf<Map<String, BarcodeOverrideEntity>>(emptyMap()); private set
     var product by mutableStateOf<BarcodeProductEntity?>(null); private set
     var message by mutableStateOf<String?>(null); private set
+    var backupStatus by mutableStateOf<String?>(null); private set
     var loading by mutableStateOf(false); private set
     var error by mutableStateOf<String?>(null); private set
     private var job: Job? = null
-    init { viewModelScope.launch {
-        try { repo.importIfNeeded(); codes = repo.dao.codes().sortedWith(compareBy({ it.number }, { it.codeNorm })); blocks = repo.dao.blocks() }
-        catch (e: Exception) { error = "Veri yüklenemedi: ${e.message}" }
-    } }
+
+    init {
+        viewModelScope.launch {
+            try {
+                repo.importIfNeeded()
+                codes = repo.dao.codes().sortedWith(compareBy({ it.number }, { it.codeNorm }))
+                blocks = repo.dao.blocks()
+                refreshOverrides()
+            } catch (e: Exception) {
+                error = "Veri yüklenemedi: ${e.message}"
+            }
+        }
+    }
+
+    private suspend fun refreshOverrides() {
+        overrides = repo.dao.overrides().associateBy { it.barkod }
+    }
+
     fun pickTheme(t: String) { theme = t; prefs.edit().putString("theme", t).apply() }
     fun pickFilter(f: String) { savedFilter = f; prefs.edit().putString("quick_filter", f).apply() }
     fun pickBlock(b: String) { savedBlock = b; prefs.edit().putString("block_id", b).apply() }
     fun clearBarcodeResult() { job?.cancel(); product = null; message = null; loading = false }
+    fun clearBackupStatus() { backupStatus = null }
+
     fun lookup(b: String) {
         job?.cancel(); product = null; message = null
         job = viewModelScope.launch {
             loading = true
-            try { product = repo.lookup(b, codes); if (product == null) message = "Bu barkod bulunamadı." }
-            catch (e: CancellationException) { throw e }
-            catch (e: Exception) { message = "Sorgu yapılamadı. Bağlantınızı kontrol edin." }
+            try {
+                product = repo.lookup(b, codes)
+                if (product == null) message = "Bu barkod bulunamadı."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                message = "Sorgu yapılamadı. Bağlantınızı kontrol edin."
+            }
             loading = false
+        }
+    }
+
+    fun saveOverride(barcode: String, ad: String, icindekiler: String) {
+        viewModelScope.launch {
+            val ov = repo.saveOverride(barcode, ad, icindekiler)
+            refreshOverrides()
+            product?.takeIf { it.barkod == barcode }?.let { current ->
+                product = applyOverride(current, ov)
+            }
+            backupStatus = "Yerel düzeltme kaydedildi ve yedeklendi."
+        }
+    }
+
+    fun removeOverride(barcode: String) {
+        viewModelScope.launch {
+            repo.removeOverride(barcode)
+            refreshOverrides()
+            if (product?.barkod == barcode) {
+                lookup(barcode)
+            }
+            backupStatus = "Yerel düzeltme kaldırıldı."
+        }
+    }
+
+    fun exportOverridesToUri(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val json = repo.exportOverridesJson()
+                getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(json.toByteArray(Charsets.UTF_8))
+                }
+                backupStatus = "Düzeltmeler dışa aktarıldı (${overrides.size} kayıt)."
+            } catch (_: Exception) {
+                backupStatus = "Dışa aktarma başarısız oldu."
+            }
+        }
+    }
+
+    fun importOverridesFromUri(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val json = getApplication<Application>().contentResolver.openInputStream(uri)?.use { input ->
+                    input.reader(Charsets.UTF_8).readText()
+                }.orEmpty()
+                val count = repo.importOverridesJson(json)
+                refreshOverrides()
+                product?.let { current ->
+                    overrides[current.barkod]?.let { ov -> product = applyOverride(current, ov) }
+                }
+                backupStatus = if (count > 0) "$count düzeltme geri yüklendi." else "Yedek dosyasında kayıt bulunamadı."
+            } catch (_: Exception) {
+                backupStatus = "Geri yükleme başarısız oldu."
+            }
         }
     }
 }
@@ -78,12 +157,16 @@ class MainActivity : ComponentActivity() {
             }
             val palette = if (dark) DarkPalette else LightPalette
             val base = if (dark) darkColorScheme() else lightColorScheme()
-            var colors = base.copy(primary = palette.accent, onPrimary = if (dark) Color(0xFF00251A) else Color.White,
+            var colors = base.copy(
+                primary = palette.accent, onPrimary = if (dark) Color(0xFF00251A) else Color.White,
                 secondaryContainer = palette.natural.container, onSecondaryContainer = palette.natural.content,
-                onSurface = palette.title, onSurfaceVariant = palette.body, outlineVariant = palette.border)
-            if (vm.theme == "OLED") colors = colors.copy(background = Color.Black, surface = Color.Black,
+                onSurface = palette.title, onSurfaceVariant = palette.body, outlineVariant = palette.border
+            )
+            if (vm.theme == "OLED") colors = colors.copy(
+                background = Color.Black, surface = Color.Black,
                 surfaceContainer = Color.Black, surfaceContainerLow = Color.Black,
-                surfaceContainerHigh = palette.header, surfaceContainerHighest = palette.header)
+                surfaceContainerHigh = palette.header, surfaceContainerHighest = palette.header
+            )
             CompositionLocalProvider(LocalECodePalette provides palette) {
                 MaterialTheme(colorScheme = colors) { App(vm) }
             }
@@ -340,6 +423,7 @@ fun App(vm: MainVm) {
     val block = vm.savedBlock
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var settings by remember { mutableStateOf(false) }
+    var editTarget by remember { mutableStateOf<BarcodeProductEntity?>(null) }
     var barcode by rememberSaveable { mutableStateOf("") }
     var scan by rememberSaveable { mutableStateOf(false) }
     var focusAsk by remember { mutableIntStateOf(0) }
@@ -347,12 +431,20 @@ fun App(vm: MainVm) {
     LaunchedEffect(focusAsk) { if (focusAsk > 0) { delay(200); focus.requestFocus() } }
     val selected = vm.codes.find { it.kod == detail }
 
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> uri?.let(vm::exportOverridesToUri) }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let(vm::importOverridesFromUri) }
+
     BackHandler(enabled = selected != null) {
         detail = null
         query = ""
     }
 
-    BackHandler(enabled = selected == null && !scan && !settings && tab == "barkod") {
+    BackHandler(enabled = selected == null && !scan && !settings && editTarget == null && tab == "barkod") {
         if (vm.product != null || vm.message != null) {
             vm.clearBarcodeResult()
         } else {
@@ -360,7 +452,7 @@ fun App(vm: MainVm) {
         }
     }
 
-    BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isNotEmpty()) {
+    BackHandler(enabled = selected == null && !scan && !settings && editTarget == null && tab == "kod" && query.isNotEmpty()) {
         query = ""
     }
 
@@ -425,7 +517,7 @@ fun App(vm: MainVm) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Box(Modifier.weight(1f)) { Chips(listOf("kod" to "E kodları", "barkod" to "Barkod"), tab) { tab = it } }
-                        IconButton(onClick = { settings = true }) {
+                        IconButton(onClick = { vm.clearBackupStatus(); settings = true }) {
                             ThreeDotsIcon(tint = p.accent)
                         }
                     }
@@ -464,9 +556,7 @@ fun App(vm: MainVm) {
                                 sheetTitle = "Kod Aralığı Seçin",
                                 options = blockOptions,
                                 selectedId = block,
-                                onSelect = { newBlock ->
-                                    vm.pickBlock(newBlock)
-                                },
+                                onSelect = { newBlock -> vm.pickBlock(newBlock) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -558,7 +648,23 @@ fun App(vm: MainVm) {
                     vm.message?.let { item { Text(it) } }
                     item { TextButton({ tab = "kod"; query = ""; focusAsk++ }) { Text("E kodu ile ara") } }
                     vm.product?.let { p ->
-                        item { Info(p.ad.ifBlank { "Adsız ürün" }, "${p.marka}\nBarkod: ${p.barkod}") }
+                        val hasOverride = vm.overrides.containsKey(p.barkod)
+                        item {
+                            val sub = buildString {
+                                if (p.marka.isNotBlank()) append(p.marka).append('\n')
+                                append("Barkod: ").append(p.barkod)
+                                if (hasOverride) append("\nYerel düzeltme aktif")
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Info(p.ad.ifBlank { "Adsız ürün" }, sub)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    TextButton(onClick = { editTarget = p }) { Text("Düzenle") }
+                                    if (hasOverride) {
+                                        TextButton(onClick = { vm.removeOverride(p.barkod) }) { Text("Orijinale dön") }
+                                    }
+                                }
+                            }
+                        }
                         item {
                             val a = allergenSummary(p)
                             Info("Ürün alerjen uyarısı", a.ifBlank { "Kayıtta alerjen bilgisi yok. Ambalajı kontrol edin." }, highlightRisk = a.isNotBlank())
@@ -584,9 +690,51 @@ fun App(vm: MainVm) {
             }
         }
     }
+
+    editTarget?.let { target ->
+        var editName by remember(target.barkod) { mutableStateOf(target.ad) }
+        var editIngredients by remember(target.barkod) { mutableStateOf(target.icindekiler) }
+        AlertDialog(
+            onDismissRequest = { editTarget = null },
+            title = { Text("Ürünü Düzenle (${target.barkod})") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = editName,
+                        onValueChange = { editName = it },
+                        label = { Text("Ad") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = editIngredients,
+                        onValueChange = { editIngredients = it },
+                        label = { Text("İçindekiler") },
+                        minLines = 4,
+                        maxLines = 8,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        vm.saveOverride(target.barkod, editName, editIngredients)
+                        editTarget = null
+                    }
+                ) { Text("Kaydet") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editTarget = null }) { Text("İptal") }
+            }
+        )
+    }
+
     if (scan) Scanner(
         onCode = { scan = false; barcode = it; vm.lookup(it) },
-        onClose = { scan = false; focusAsk++ })
+        onClose = { scan = false; focusAsk++ }
+    )
+
     if (settings) AlertDialog(
         onDismissRequest = { settings = false },
         confirmButton = { TextButton({ settings = false }) { Text("Kapat") } },
@@ -597,6 +745,18 @@ fun App(vm: MainVm) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Chips(listOf("Açık", "Koyu", "OLED").map { it to it }, vm.theme) { vm.pickTheme(it) }
+                Text("Yerel düzeltmeler: ${vm.overrides.size} kayıt", style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { exportLauncher.launch("ekod_overrides.json") }) {
+                        Text("Düzeltmeleri Yedekle")
+                    }
+                    OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) }) {
+                        Text("Geri Yükle")
+                    }
+                }
+                vm.backupStatus?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                }
                 Text(LEGAL, softWrap = true)
                 Text(
                     text = "Yapım Murat BOSTANCI® ${BuildConfig.BUILD_YEAR}\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",

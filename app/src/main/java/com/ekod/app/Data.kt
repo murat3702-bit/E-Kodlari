@@ -3,12 +3,14 @@ package com.ekod.app
 import android.content.Context
 import androidx.room.*
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import okhttp3.OkHttpClient
 import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Path
+import java.io.File
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.Normalizer
@@ -173,7 +175,7 @@ data class ECodeEntity(
         val (base, a, b) = m.destructured
         return listOf(codeNorm, codeNorm(base), codeNorm(base + a), codeNorm(base + b))
     }
-    val number get() = Regex("""\\d+""").find(kod)?.value?.toInt() ?: 0
+    val number get() = Regex("""\d+""").find(kod)?.value?.toInt() ?: 0
 }
 
 @Entity(tableName = "barcode_products")
@@ -181,6 +183,14 @@ data class BarcodeProductEntity(
     @PrimaryKey val barkod: String, val ad: String, val marka: String,
     val alerjen: String, val eslesme: String, val cekilme: Long,
     val icindekiler: String, val besin: String, val izler: String
+)
+
+@Entity(tableName = "barcode_overrides")
+data class BarcodeOverrideEntity(
+    @PrimaryKey val barkod: String,
+    val ad: String,
+    val icindekiler: String,
+    val guncellenme: Long
 )
 
 @Entity(tableName = "blocks")
@@ -194,16 +204,25 @@ data class Meta(@PrimaryKey val id: Int, val version: Int)
     @Query("SELECT * FROM blocks ORDER BY sira") suspend fun blocks(): List<BlockEntity>
     @Query("SELECT version FROM meta WHERE id=0") suspend fun version(): Int?
     @Query("SELECT * FROM barcode_products WHERE barkod=:b") suspend fun product(b: String): BarcodeProductEntity?
+    @Query("SELECT * FROM barcode_overrides") suspend fun overrides(): List<BarcodeOverrideEntity>
+    @Query("SELECT * FROM barcode_overrides WHERE barkod=:b") suspend fun override(b: String): BarcodeOverrideEntity?
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putCodes(x: List<ECodeEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putBlocks(x: List<BlockEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putMeta(x: Meta)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putProduct(x: BarcodeProductEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putOverride(x: BarcodeOverrideEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putOverrides(x: List<BarcodeOverrideEntity>)
+    @Query("DELETE FROM barcode_overrides WHERE barkod=:b") suspend fun deleteOverride(b: String)
     @Query("DELETE FROM e_codes") suspend fun clearCodes()
     @Query("DELETE FROM blocks") suspend fun clearBlocks()
     @Query("DELETE FROM barcode_products") suspend fun clearProducts()
 }
 
-@Database(entities = [ECodeEntity::class, BarcodeProductEntity::class, BlockEntity::class, Meta::class], version = 6, exportSchema = false)
+@Database(
+    entities = [ECodeEntity::class, BarcodeProductEntity::class, BarcodeOverrideEntity::class, BlockEntity::class, Meta::class],
+    version = 7,
+    exportSchema = false
+)
 abstract class Db : RoomDatabase() { abstract fun dao(): EDao }
 
 private data class Manifest(val schema_version: Int, val blocks: List<ManifestBlock>)
@@ -266,6 +285,14 @@ val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
     }
 }
 
+val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `barcode_overrides` (`barkod` TEXT NOT NULL, `ad` TEXT NOT NULL, `icindekiler` TEXT NOT NULL, `guncellenme` INTEGER NOT NULL, PRIMARY KEY(`barkod`))"
+        )
+    }
+}
+
 private fun firstText(vararg s: String?) = s.firstOrNull { !it.isNullOrBlank() }?.trim().orEmpty()
 
 private fun formatNutriments(n: Map<String, Any?>?): String {
@@ -293,11 +320,11 @@ private val AllergenWords = listOf(
     "Badem" to "badem|almond", "Kaju" to "kaju|cashew",
     "Süt" to "sut(u|lu)?\\b|peynir ?alti|laktoz|milk\\b", "Soya" to "soya|soy\\b",
     "Gluten" to "gluten|bugday|arpa\\b|cavdar|yulaf|wheat", "Yumurta" to "yumurta|eggs?\\b", "Susam" to "susam|sesame"
-).map { (name, pattern) -> name to Regex("""\\b($pattern)""") }
+).map { (name, pattern) -> name to Regex("""\b($pattern)""") }
 
 fun allergensInText(text: String): Pair<List<String>, List<String>> {
     val parts = text.split(Regex("""[.;!\n]+""")).map(::fold)
-        .filterNot { Regex("""icermez|yoktur|\\bfree\\b""").containsMatchIn(it) }
+        .filterNot { Regex("""icermez|yoktur|\bfree\b""").containsMatchIn(it) }
     val (traces, main) = parts.partition { Regex("""eser|icerebilir|may contain|trace""").containsMatchIn(it) }
     fun find(list: List<String>) = AllergenWords.filter { (_, r) -> list.any(r::containsMatchIn) }.map { it.first }
     return find(main) to find(traces)
@@ -318,7 +345,7 @@ data class AdditiveCard(val item: ECodeEntity, val labels: List<String>, val exa
 data class AdditiveResult(val cards: List<AdditiveCard>, val ambiguous: List<Pair<String, List<ECodeEntity>>>, val unverified: List<String>)
 
 fun groupAdditives(eslesme: String, all: List<ECodeEntity>): AdditiveResult {
-    fun main(s: String) = Regex("""e\\d+""").find(codeNorm(s))?.value
+    fun main(s: String) = Regex("""e\d+""").find(codeNorm(s))?.value
     val found = eslesme.lines().filter { it.isNotBlank() }.map { line ->
         val tag = line.substringBefore('|')
         tag.substringAfter(':').uppercase(Locale.ROOT) to match(tag, all)
@@ -343,12 +370,23 @@ fun groupAdditives(eslesme: String, all: List<ECodeEntity>): AdditiveResult {
     return AdditiveResult(cards.values.toList(), ambiguous, unverified.distinct())
 }
 
+fun applyOverride(product: BarcodeProductEntity, ov: BarcodeOverrideEntity?): BarcodeProductEntity {
+    if (ov == null) return product
+    return product.copy(
+        ad = ov.ad.trim().ifBlank { product.ad },
+        icindekiler = ov.icindekiler.trim().ifBlank { product.icindekiler }
+    )
+}
+
 class Repo(private val ctx: Context) {
     private val db = Room.databaseBuilder(ctx, Db::class.java, "ekod.db")
-        .addMigrations(MIGRATION_4_5, MIGRATION_5_6)
+        .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
         .fallbackToDestructiveMigration()
         .build()
     val dao = db.dao()
+    private val gson = Gson()
+    private val autoBackupFile: File get() = File(ctx.filesDir, "ekod_overrides.json")
+
     private val api = Retrofit.Builder().baseUrl("https://tr.openfoodfacts.org/")
         .client(OkHttpClient.Builder().callTimeout(6, TimeUnit.SECONDS).addInterceptor {
             it.proceed(it.request().newBuilder()
@@ -382,21 +420,64 @@ class Repo(private val ctx: Context) {
         }
     }
 
+    private suspend fun writeAutoBackup() {
+        val json = exportOverridesJson()
+        autoBackupFile.writeText(json, Charsets.UTF_8)
+    }
+
+    suspend fun saveOverride(barcode: String, ad: String, icindekiler: String): BarcodeOverrideEntity {
+        val cleanBarcode = barcode.trim()
+        val entry = BarcodeOverrideEntity(
+            barkod = cleanBarcode,
+            ad = ad.trim(),
+            icindekiler = icindekiler.trim(),
+            guncellenme = System.currentTimeMillis()
+        )
+        dao.putOverride(entry)
+        writeAutoBackup()
+        return entry
+    }
+
+    suspend fun removeOverride(barcode: String) {
+        dao.deleteOverride(barcode.trim())
+        writeAutoBackup()
+    }
+
+    suspend fun exportOverridesJson(): String = gson.toJson(dao.overrides())
+
+    suspend fun importOverridesJson(json: String): Int {
+        val type = object : TypeToken<List<BarcodeOverrideEntity>>() {}.type
+        val parsed: List<BarcodeOverrideEntity> = gson.fromJson<List<BarcodeOverrideEntity>?>(json, type)
+            .orEmpty()
+            .filter { it.barkod.isNotBlank() }
+            .map { it.copy(barkod = it.barkod.trim(), ad = it.ad.trim(), icindekiler = it.icindekiler.trim()) }
+        if (parsed.isEmpty()) return 0
+        dao.putOverrides(parsed)
+        writeAutoBackup()
+        return parsed.size
+    }
+
     suspend fun lookup(barcode: String, all: List<ECodeEntity>): BarcodeProductEntity? {
+        val ov = dao.override(barcode)
         val cached = dao.product(barcode)
         if (cached != null && System.currentTimeMillis() - cached.cekilme < TimeUnit.DAYS.toMillis(7)) {
-            return cached.copy(
+            val normalized = cached.copy(
                 icindekiler = translateIngredientsIfEnglish(cached.icindekiler),
                 besin = cached.besin.lines().joinToString("\n") { it.trimStart() }
             )
+            return applyOverride(normalized, ov)
         }
         val r = try { api.product(barcode) } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
-            if (cached != null) return cached
-            if (e is HttpException && e.code() == 404) return null
+            if (cached != null) return applyOverride(cached, ov)
+            if (e is HttpException && e.code() == 404) {
+                return ov?.let {
+                    BarcodeProductEntity(barcode, it.ad, "", "", "", System.currentTimeMillis(), it.icindekiler, "", "")
+                }
+            }
             throw e
         }
-        val p = r.product?.takeIf { r.status != 0 } ?: return cached
+        val p = r.product?.takeIf { r.status != 0 } ?: return cached?.let { applyOverride(it, ov) }
         val matches = p.additives_tags.orEmpty().distinct().joinToString("\n") { tag ->
             val (status, hit) = match(tag, all)
             "$tag|$status|${hit.joinToString(";") { it.kod }}"
@@ -410,9 +491,10 @@ class Repo(private val ctx: Context) {
         val ingredients = translateIngredientsIfEnglish(
             firstText(p.ingredients_text_tr, p.ingredients_text, p.ingredients_text_en)
         )
-        return BarcodeProductEntity(
+        val entity = BarcodeProductEntity(
             barcode, name, p.brands.orEmpty(), allergens, matches, System.currentTimeMillis(),
             ingredients, formatNutriments(p.nutriments), traces
         ).also { dao.putProduct(it) }
+        return applyOverride(entity, ov)
     }
 }
