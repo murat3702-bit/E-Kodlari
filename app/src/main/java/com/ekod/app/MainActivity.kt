@@ -916,10 +916,12 @@ fun App(vm: MainVm) {
                         ) {
                             Text(LEGAL, style = MaterialTheme.typography.bodySmall, color = p.body, softWrap = true)
                             Text(
-                                text = "Yapım Murat BOSTANCI® ${BuildConfig.BUILD_YEAR}\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",
+                                text = "Yapım Murat BOSTANCI®\n${BuildConfig.BUILD_YEAR}\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = p.body,
-                                softWrap = true
+                                maxLines = 2,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
