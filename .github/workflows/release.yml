@@ -103,3 +103,10 @@ jobs:
           name: apk-v${{ steps.version.outputs.new_name }}
           path: EKodlari-v${{ steps.version.outputs.new_name }}.apk
 
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.new_name }}
+          name: E-Kodları v${{ steps.version.outputs.new_name }}
+          files: EKodlari-v${{ steps.version.outputs.new_name }}.apk
+          make_latest: true
