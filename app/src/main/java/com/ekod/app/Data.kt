@@ -114,7 +114,7 @@ fun translateProductNameFallback(rawName: String): String {
 
 @Entity(tableName = "e_codes")
 data class ECodeEntity(@PrimaryKey val kod: String, val codeNorm: String, val ad: String, val kaynak: String,
-    val kisaVade: String, val uzunVade: String, val alerji: String, val blockId: String, val searchText: String, val islev: String, val mevzuat: String) {
+    val kisaVade: String, val uzunVade: String, val alerji: String, val blockId: String, val searchText: String, val islev: String, val mevzuat: String, val dosya: String) {
     fun aliases(): List<String> {
         val m = Regex("(.+?)\\(([ivx]+)\\)-\\(([ivx]+)\\)").matchEntire(fold(kod).replace(" ", ""))
             ?: return listOf(codeNorm)
@@ -144,14 +144,14 @@ data class Meta(@PrimaryKey val id: Int, val version: Int)
     @Query("DELETE FROM blocks") suspend fun clearBlocks()
     @Query("DELETE FROM barcode_products") suspend fun clearProducts()
 }
-@Database(entities = [ECodeEntity::class, BarcodeProductEntity::class, BlockEntity::class, Meta::class], version = 3, exportSchema = false)
+@Database(entities = [ECodeEntity::class, BarcodeProductEntity::class, BlockEntity::class, Meta::class], version = 4, exportSchema = false)
 abstract class Db : RoomDatabase() { abstract fun dao(): EDao }
 
 private data class Manifest(val schema_version: Int, val blocks: List<ManifestBlock>)
 private data class ManifestBlock(val id: String, val file: String, val range: String, val title: String)
 private data class BlockFile(val not: String, val kodlar: List<Code>)
 private data class Code(val kod: String, val ad: String, val kaynak: String, val kisa_vade: String,
-    val uzun_vade: String, val alerji_kanserojenlik: String, val islev: String?, val mevzuat: String?)
+    val uzun_vade: String, val alerji_kanserojenlik: String, val islev: String?, val mevzuat: String?, val dosya: String?)
 
 data class OffProduct(
     val product_name: String?,
@@ -207,7 +207,7 @@ class Repo(private val ctx: Context) {
             blocks += BlockEntity(b.id, b.title, b.range, f.not, i)
             f.kodlar.map {
                 ECodeEntity(it.kod, codeNorm(it.kod), it.ad, it.kaynak, it.kisa_vade, it.uzun_vade, it.alerji_kanserojenlik, b.id,
-                    islev = it.islev.orEmpty(), mevzuat = it.mevzuat.orEmpty(), searchText =
+                    islev = it.islev.orEmpty(), mevzuat = it.mevzuat.orEmpty(), dosya = it.dosya.orEmpty(), searchText =
                     fold("${it.kod} ${it.ad} ${it.kaynak} ${it.kisa_vade} ${it.uzun_vade} ${it.alerji_kanserojenlik} ${it.islev.orEmpty()} ${it.mevzuat.orEmpty()}"))
             }
         }

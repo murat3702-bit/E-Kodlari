@@ -413,6 +413,7 @@ fun App(vm: MainVm) {
                 if (selected.mevzuat.isNotBlank()) item { Info("Yasak ve kısıtlamalar", selected.mevzuat) }
                 if (selected.islev.isNotBlank()) item { Info("İşlevi", selected.islev) }
                 item { Info("Kaynak", selected.kaynak) }
+                if (selected.dosya.isNotBlank()) item { Info("Kullanım ve özellik (gidakodlari.json)", selected.dosya) }
                 item { Info("Kısa vade", selected.kisaVade, highlightRisk = true) }
                 item { Info("Uzun vade", selected.uzunVade, highlightRisk = true) }
                 item { Info("Alerji ve kanserojenlik", selected.alerji, highlightRisk = true) }
