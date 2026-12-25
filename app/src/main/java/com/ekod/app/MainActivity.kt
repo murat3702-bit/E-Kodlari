@@ -866,24 +866,10 @@ fun App(vm: MainVm) {
                     }
                     items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
                 } else {
-                    item {
-                        CompactSearchBox(
-                            value = barcode,
-                            onValueChange = { barcode = it.filter(Char::isDigit).take(14) },
-                            placeholder = "Barkod numarası (8–14 hane)",
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Search
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onSearch = {
-                                    if (barcode.length >= 8 && !vm.loading) vm.lookup(barcode)
-                                }
-                            ),
-                            onSearchClick = if (barcode.length >= 8 && !vm.loading) {
-                                { vm.lookup(barcode) }
-                            } else null
-                        )
+                    LaunchedEffect(scan, vm.product, vm.loading, vm.message) {
+                        if (!scan && vm.product == null && !vm.loading && vm.message == null) {
+                            tab = "kod"
+                        }
                     }
                     if (vm.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     vm.message?.let { item { Info("Bilgi", it) } }
@@ -989,7 +975,7 @@ fun App(vm: MainVm) {
 
     if (scan) Scanner(
         onCode = { scan = false; barcode = it; vm.lookup(it) },
-        onClose = { scan = false }
+        onClose = { scan = false; if (vm.product == null) tab = "kod" }
     )
 
     if (settings) {
