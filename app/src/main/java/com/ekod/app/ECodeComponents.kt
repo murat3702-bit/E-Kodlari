@@ -2,6 +2,7 @@ package com.ekod.app
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -384,7 +385,7 @@ fun ECodeHeaderCard(title: String, subtitle: String, modifier: Modifier = Modifi
     }
 }
 
-fun riskStripColor(item: ECodeEntity): Color = when (buildQuickSummary(item).level) {
+fun riskStripColor(item: ECodeEntity): Color = when (buildQuickSummary(item).riskLevel) {
     RiskLevel.HIGH -> Color(0xFFFF5252)
     RiskLevel.MODERATE -> Color(0xFFFFA726)
     RiskLevel.LOW -> Color(0xFF2ECC71)
