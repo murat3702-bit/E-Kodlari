@@ -222,6 +222,180 @@ fun Chips(items: List<Pair<String, String>>, selected: String, pick: (String) ->
 }
 
 @Composable
+fun SettingsGearIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(22.dp)) {
+        val sw = 1.9.dp.toPx()
+        val c = Offset(size.width / 2f, size.height / 2f)
+        val outerR = size.minDimension * 0.31f
+        val innerR = size.minDimension * 0.13f
+        drawCircle(tint, radius = innerR, center = c, style = Stroke(width = sw))
+        for (i in 0 until 6) {
+            val angle = Math.toRadians((i * 60).toDouble())
+            val cos = Math.cos(angle).toFloat()
+            val sin = Math.sin(angle).toFloat()
+            val p1 = Offset(c.x + cos * (outerR - 1.dp.toPx()), c.y + sin * (outerR - 1.dp.toPx()))
+            val p2 = Offset(c.x + cos * (outerR + 2.4.dp.toPx()), c.y + sin * (outerR + 2.4.dp.toPx()))
+            drawLine(tint, start = p1, end = p2, strokeWidth = sw * 1.4f, cap = StrokeCap.Round)
+        }
+        drawCircle(tint, radius = outerR, center = c, style = Stroke(width = sw * 0.85f))
+    }
+}
+
+@Composable
+fun HomeNavIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(22.dp)) {
+        val sw = 2.dp.toPx()
+        val w = size.width
+        val h = size.height
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.18f, h * 0.48f)
+            lineTo(w * 0.50f, h * 0.18f)
+            lineTo(w * 0.82f, h * 0.48f)
+            lineTo(w * 0.82f, h * 0.82f)
+            lineTo(w * 0.18f, h * 0.82f)
+            close()
+        }
+        drawPath(path, color = tint, style = Stroke(width = sw, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawLine(
+            tint,
+            start = Offset(w * 0.50f, h * 0.62f),
+            end = Offset(w * 0.50f, h * 0.78f),
+            strokeWidth = sw,
+            cap = StrokeCap.Round
+        )
+    }
+}
+
+@Composable
+fun BarcodeFrameIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(26.dp)) {
+        val sw = 2.4.dp.toPx()
+        val w = size.width
+        val h = size.height
+        val r = 5.dp.toPx()
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.14f, h * 0.16f),
+            size = androidx.compose.ui.geometry.Size(w * 0.72f, h * 0.68f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r),
+            style = Stroke(width = sw)
+        )
+        drawLine(
+            tint,
+            start = Offset(w * 0.24f, h * 0.50f),
+            end = Offset(w * 0.76f, h * 0.50f),
+            strokeWidth = sw,
+            cap = StrokeCap.Round
+        )
+    }
+}
+
+@Composable
+fun FloatingBottomBar(
+    activeTab: String,
+    onHome: () -> Unit,
+    onScan: () -> Unit,
+    onSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val p = LocalECodePalette.current
+    val isDark = p.card == DarkPalette.card
+    val barColor = if (isDark) Color(0xFF141816) else Color(0xFFF4F6F5)
+    val inactiveTint = p.body.copy(alpha = 0.72f)
+    val activeTint = p.accent
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = barColor,
+            border = BorderStroke(1.dp, p.border.copy(alpha = 0.85f)),
+            shadowElevation = 10.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                val homeActive = activeTab == "kod"
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(onClick = onHome)
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    HomeNavIcon(tint = if (homeActive) activeTint else inactiveTint)
+                    Box(
+                        modifier = Modifier
+                            .size(5.dp)
+                            .clip(CircleShape)
+                            .background(if (homeActive) activeTint else Color.Transparent)
+                    )
+                }
+
+                val scanActive = activeTab == "barkod"
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(onClick = onScan)
+                        .padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.size(44.dp),
+                        shape = CircleShape,
+                        color = activeTint
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            BarcodeFrameIcon(tint = if (isDark) Color(0xFF0A1410) else Color.White)
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(4.dp)
+                            .clip(CircleShape)
+                            .background(if (scanActive) activeTint else Color.Transparent)
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(onClick = onSettings)
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    SettingsGearIcon(tint = inactiveTint)
+                    Box(
+                        modifier = Modifier
+                            .size(5.dp)
+                            .clip(CircleShape)
+                            .background(Color.Transparent)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun ThreeDotsIcon(tint: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(22.dp)) {
         val r = 2.dp.toPx()
@@ -527,13 +701,24 @@ fun App(vm: MainVm) {
         }
     }
 
-    Scaffold { pad ->
+    Scaffold(
+        bottomBar = {
+            if (selected == null && !scan) {
+                FloatingBottomBar(
+                    activeTab = tab,
+                    onHome = { tab = "kod" },
+                    onScan = { tab = "barkod"; scan = true },
+                    onSettings = { vm.clearBackupStatus(); settings = true }
+                )
+            }
+        }
+    ) { pad ->
         val listState = rememberSaveable(query, saver = LazyListState.Saver) { LazyListState() }
         val detailState = rememberSaveable(detail, saver = LazyListState.Saver) { LazyListState() }
         LazyColumn(
             state = if (selected != null) detailState else listState,
             modifier = Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+            contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 10.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
