@@ -13,8 +13,8 @@ android {
         applicationId = "com.ekod.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 41
-        versionName = "1.40"
+        versionCode = 42
+        versionName = "1.41"
         buildConfigField("String", "APP_VERSION_NAME", "\"${versionName}\"")
 
         // Sadece Türkçe ve İngilizce dil kaynaklarını dahil et
