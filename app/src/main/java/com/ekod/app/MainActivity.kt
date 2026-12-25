@@ -866,9 +866,11 @@ fun App(vm: MainVm) {
                     }
                     items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
                 } else {
-                    LaunchedEffect(scan, vm.product, vm.loading, vm.message) {
-                        if (!scan && vm.product == null && !vm.loading && vm.message == null) {
-                            tab = "kod"
+                    item {
+                        LaunchedEffect(scan, vm.product, vm.loading, vm.message) {
+                            if (!scan && vm.product == null && !vm.loading && vm.message == null) {
+                                tab = "kod"
+                            }
                         }
                     }
                     if (vm.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
