@@ -25,9 +25,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -347,13 +347,11 @@ fun App(vm: MainVm) {
     LaunchedEffect(focusAsk) { if (focusAsk > 0) { delay(200); focus.requestFocus() } }
     val selected = vm.codes.find { it.kod == detail }
 
-    // 1. Detay sayfası açıksa -> Detaydan çık (Filtre ve Kod Aralığı seçimleri aynen korunur)
     BackHandler(enabled = selected != null) {
         detail = null
         query = ""
     }
 
-    // 2. Barkod sekmesindeyse -> Önce sorgu sonucunu temizle, yoksa E kodları sekmesine dön
     BackHandler(enabled = selected == null && !scan && !settings && tab == "barkod") {
         if (vm.product != null || vm.message != null) {
             vm.clearBarcodeResult()
@@ -362,13 +360,9 @@ fun App(vm: MainVm) {
         }
     }
 
-    // 3. E kodları sekmesinde arama metni yazılıysa -> Sadece arama metnini temizle
     BackHandler(enabled = selected == null && !scan && !settings && tab == "kod" && query.isNotEmpty()) {
         query = ""
     }
-
-    // Not: Filtre ve Kod Aralığı kalıcı olduğu için geri tuşu bunları sıfırlamaz;
-    // kullanıcı seçtiği filtre ve kod aralığında kalır, ana ekrandayken geri tuşu doğrudan uygulamadan çıkar.
 
     val filterOptions = listOf(
         SelectorOption("all", "Tümü", "Tümü", "Tüm katkı maddelerini göster"),
@@ -392,12 +386,14 @@ fun App(vm: MainVm) {
     }
 
     Scaffold { pad ->
-        // Liste konumu korunur; her detay sayfası en üstten başlar.
         val listState = rememberSaveable(query, saver = LazyListState.Saver) { LazyListState() }
         val detailState = rememberSaveable(detail, saver = LazyListState.Saver) { LazyListState() }
-        LazyColumn(state = if (selected != null) detailState else listState,
+        LazyColumn(
+            state = if (selected != null) detailState else listState,
             modifier = Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
-            contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
             if (selected != null) {
                 item { TextButton({ detail = null; query = "" }) { Text("Geri") } }
@@ -584,13 +580,24 @@ fun App(vm: MainVm) {
     if (scan) Scanner(
         onCode = { scan = false; barcode = it; vm.lookup(it) },
         onClose = { scan = false; focusAsk++ })
-    if (settings) AlertDialog({ settings = false }, confirmButton = { TextButton({ settings = false }) { Text("Kapat") } },
-        title = { Text("Ayarlar") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Chips(listOf("Açık", "Koyu", "OLED").map { it to it }, vm.theme) { vm.pickTheme(it) }
-            Text(LEGAL)
-            Text("Yapım Murat BOSTANCI ® 2026 Ver. ${BuildConfig.APP_VERSION_NAME}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-        } })
+    if (settings) AlertDialog(
+        onDismissRequest = { settings = false },
+        confirmButton = { TextButton({ settings = false }) { Text("Kapat") } },
+        title = { Text("Ayarlar") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Chips(listOf("Açık", "Koyu", "OLED").map { it to it }, vm.theme) { vm.pickTheme(it) }
+                Text(LEGAL, softWrap = true)
+                Text(
+                    text = "Yapım Murat BOSTANCI® ${BuildConfig.BUILD_YEAR}\u00A0Ver.\u00A0${BuildConfig.APP_VERSION_NAME}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    softWrap = true
+                )
+            }
+        }
+    )
 }
