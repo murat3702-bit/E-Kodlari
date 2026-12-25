@@ -658,9 +658,7 @@ fun App(vm: MainVm) {
     var editTarget by remember { mutableStateOf<BarcodeProductEntity?>(null) }
     var barcode by rememberSaveable { mutableStateOf("") }
     var scan by rememberSaveable { mutableStateOf(false) }
-    var focusAsk by remember { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(focusAsk) { if (focusAsk > 0) { delay(200); focus.requestFocus() } }
     val selected = vm.codes.find { it.kod == detail }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -701,20 +699,30 @@ fun App(vm: MainVm) {
         }
     }
 
+    val uiScope = rememberCoroutineScope()
+    val listState = rememberSaveable(query, saver = LazyListState.Saver) { LazyListState() }
+    val detailState = rememberSaveable(detail, saver = LazyListState.Saver) { LazyListState() }
+
     Scaffold(
         bottomBar = {
             if (selected == null && !scan) {
                 FloatingBottomBar(
                     activeTab = tab,
-                    onHome = { detail = null; query = ""; tab = "kod" },
+                    onHome = {
+                        detail = null
+                        query = ""
+                        tab = "kod"
+                        uiScope.launch { listState.scrollToItem(0) }
+                    },
                     onScan = { detail = null; tab = "barkod"; scan = true },
                     onSettings = { vm.clearBackupStatus(); settings = true }
                 )
             }
         }
     ) { pad ->
-        val listState = rememberSaveable(query, saver = LazyListState.Saver) { LazyListState() }
-        val detailState = rememberSaveable(detail, saver = LazyListState.Saver) { LazyListState() }
+        LaunchedEffect(tab) {
+            if (tab == "kod" && detail == null) listState.scrollToItem(0)
+        }
         LazyColumn(
             state = if (selected != null) detailState else listState,
             modifier = Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize(),
@@ -859,105 +867,26 @@ fun App(vm: MainVm) {
                     items(list, key = { it.kod }) { ECodeRowCard(it, onClick = { detail = it.kod }) }
                 } else {
                     item {
-                        val p = LocalECodePalette.current
-                        val canSearch = barcode.length >= 8 && !vm.loading
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            color = p.card,
-                            border = BorderStroke(1.dp, p.border)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                CompactSearchBox(
-                                    value = barcode,
-                                    onValueChange = { barcode = it.filter(Char::isDigit).take(14) },
-                                    placeholder = "Barkod numarası (8–14 hane)",
-                                    modifier = Modifier.focusRequester(focus),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Number,
-                                        imeAction = ImeAction.Search
-                                    ),
-                                    keyboardActions = KeyboardActions(
-                                        onSearch = {
-                                            if (barcode.length >= 8 && !vm.loading) vm.lookup(barcode)
-                                        }
-                                    ),
-                                    onSearchClick = if (barcode.length >= 8 && !vm.loading) {
-                                        { vm.lookup(barcode) }
-                                    } else null
-                                )
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        OutlinedButton(
-                                            onClick = { if (canSearch) vm.lookup(barcode) },
-                                            enabled = canSearch,
-                                            shape = RoundedCornerShape(8.dp),
-                                            border = BorderStroke(
-                                                if (canSearch) 1.2.dp else 1.dp,
-                                                if (canSearch) p.accent else p.body.copy(alpha = 0.35f)
-                                            ),
-                                            colors = ButtonDefaults.outlinedButtonColors(
-                                                containerColor = if (canSearch) p.accent.copy(alpha = 0.14f) else p.card,
-                                                contentColor = if (canSearch) p.accent else p.body.copy(alpha = 0.55f),
-                                                disabledContainerColor = p.card,
-                                                disabledContentColor = p.body.copy(alpha = 0.45f)
-                                            ),
-                                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                                            modifier = Modifier.weight(1f).height(40.dp)
-                                        ) {
-                                            Text("Sorgula", maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold)
-                                        }
-                                        OutlinedButton(
-                                            onClick = { scan = true },
-                                            shape = RoundedCornerShape(8.dp),
-                                            border = BorderStroke(1.dp, p.body.copy(alpha = 0.35f)),
-                                            colors = ButtonDefaults.outlinedButtonColors(
-                                                containerColor = p.card,
-                                                contentColor = p.body.copy(alpha = 0.72f)
-                                            ),
-                                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                                            modifier = Modifier.weight(1.35f).height(40.dp)
-                                        ) {
-                                            Text("Kamerayla tara", maxLines = 1, softWrap = false, fontWeight = FontWeight.Normal)
-                                        }
-                                    }
-                                    OutlinedButton(
-                                        onClick = { tab = "kod"; query = ""; focusAsk++ },
-                                        shape = RoundedCornerShape(8.dp),
-                                        border = BorderStroke(1.dp, p.body.copy(alpha = 0.35f)),
-                                        colors = ButtonDefaults.outlinedButtonColors(
-                                            containerColor = p.card,
-                                            contentColor = p.body.copy(alpha = 0.72f)
-                                        ),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                                        modifier = Modifier.fillMaxWidth().height(36.dp)
-                                    ) {
-                                        Text("E kodu listesinde ara", maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelLarge)
-                                    }
+                        CompactSearchBox(
+                            value = barcode,
+                            onValueChange = { barcode = it.filter(Char::isDigit).take(14) },
+                            placeholder = "Barkod numarası (8–14 hane)",
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Search
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    if (barcode.length >= 8 && !vm.loading) vm.lookup(barcode)
                                 }
-                            }
-                        }
+                            ),
+                            onSearchClick = if (barcode.length >= 8 && !vm.loading) {
+                                { vm.lookup(barcode) }
+                            } else null
+                        )
                     }
                     if (vm.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     vm.message?.let { item { Info("Bilgi", it) } }
-                    if (vm.product == null && !vm.loading && vm.message == null) {
-                        item {
-                            Info(
-                                "Barkod ile hızlı kontrol",
-                                "8–14 haneli barkod girin veya kamerayla tarayın. Sorgulanan ürünler cihazda kalıcı saklanır ve yerel düzeltmeleriniz korunur."
-                            )
-                        }
-                    }
                     vm.product?.let { p ->
                         val hasOverride = vm.overrides.containsKey(p.barkod)
                         item {
@@ -1060,7 +989,7 @@ fun App(vm: MainVm) {
 
     if (scan) Scanner(
         onCode = { scan = false; barcode = it; vm.lookup(it) },
-        onClose = { scan = false; focusAsk++ }
+        onClose = { scan = false }
     )
 
     if (settings) {
