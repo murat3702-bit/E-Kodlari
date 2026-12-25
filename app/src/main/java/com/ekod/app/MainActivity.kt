@@ -706,8 +706,8 @@ fun App(vm: MainVm) {
             if (selected == null && !scan) {
                 FloatingBottomBar(
                     activeTab = tab,
-                    onHome = { tab = "kod" },
-                    onScan = { tab = "barkod"; scan = true },
+                    onHome = { detail = null; query = ""; tab = "kod" },
+                    onScan = { detail = null; tab = "barkod"; scan = true },
                     onSettings = { vm.clearBackupStatus(); settings = true }
                 )
             }
@@ -745,18 +745,7 @@ fun App(vm: MainVm) {
                 }
                 item { Text(LEGAL, style = MaterialTheme.typography.bodySmall) }
             } else {
-                item {
-                    val p = LocalECodePalette.current
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(Modifier.weight(1f)) { Chips(listOf("kod" to "E kodları", "barkod" to "Barkod"), tab) { tab = it } }
-                        IconButton(onClick = { vm.clearBackupStatus(); settings = true }) {
-                            ThreeDotsIcon(tint = p.title)
-                        }
-                    }
-                }
+
                 if (tab == "kod") {
                     item {
                         val p = LocalECodePalette.current
