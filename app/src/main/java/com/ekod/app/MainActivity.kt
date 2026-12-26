@@ -312,9 +312,9 @@ fun FloatingBottomBar(
     val activeTint = p.accent
     // Ölçüler referans görselden alınmıştır (1080 px genişlik = 360 dp).
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val extra = (navInset - 24.dp).coerceAtLeast(0.dp)
+    val extra = if (navInset > 24.dp) navInset - 8.dp else 0.dp
 
-    // Kenardan kenara bar: 70 dp yükseklik, 30 dp üst köşe, ortada 32 dp yarıçaplı kabarıklık.
+    // Kenardan kenara bar: 58 dp yükseklik, 30 dp üst köşe, ortada 32 dp yarıçaplı kabarıklık.
     val unit = LocalDensity.current.density
     val shape = GenericShape { size, _ ->
         val top = 14f * unit
@@ -333,7 +333,7 @@ fun FloatingBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(84.dp + extra)
+            .height(72.dp + extra)
     ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -342,12 +342,12 @@ fun FloatingBottomBar(
             shadowElevation = 10.dp
         ) {}
 
-        // Ana sayfa: merkez soldan 48 dp, bar üstünden 30 dp.
+        // Ana sayfa: merkez soldan 48 dp, bar üstünden 24 dp.
         val homeTint = if (activeTab == "kod") activeTint else inactiveTint
         Box(
             modifier = Modifier
-                .offset(x = 16.dp, y = 20.dp)
-                .size(width = 64.dp, height = 56.dp)
+                .offset(x = 16.dp, y = 14.dp)
+                .size(width = 64.dp, height = 52.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .clickable(onClickLabel = "Ana sayfa", onClick = onHome)
         ) {
@@ -384,8 +384,8 @@ fun FloatingBottomBar(
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .offset(x = (-16).dp, y = 20.dp)
-                .size(width = 64.dp, height = 56.dp)
+                .offset(x = (-16).dp, y = 14.dp)
+                .size(width = 64.dp, height = 52.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .clickable(onClickLabel = "Menü", onClick = onSettings)
         ) {
