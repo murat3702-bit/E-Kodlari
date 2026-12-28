@@ -60,6 +60,17 @@
       "dosya": "Sarı No: 10. Ruj, saç bakım ürünleri, kolonya üretimi ve eczacılıkta kullanılır."
     },
     {
+      "kod": "E107",
+      "ad": "Yellow 7G",
+      "mevzuat": "",
+      "islev": "Renklendirici",
+      "kaynak": "Sentetik",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "HACSG sakınılmasını öneriyor; bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "astımlılarda alerjik reaksiyon görülebilir",
+      "dosya": "Renklendirici; astımlılarda alerjik reaksiyon görülebilir; tipik ürünler hafif içeceklerdir; HACSG sakınılmasını öneriyor; Avustralya ve Amerika'da yasaklandı."
+    },
+    {
       "kod": "E110",
       "ad": "Gün Batımı Sarısı FCF",
       "mevzuat": "AB: etikette çocuklarda aktivite ve dikkat üzerine olumsuz etki uyarısı zorunlu. ABD: yasak değil; FDA gönüllü bırakma hedefi 2027 sonu. (Kontrol: 24.12.2026)",
@@ -124,6 +135,17 @@
       "uzun_vade": "Yüksek iyot yükü / tiroid etkisi tartışmaları",
       "alerji_kanserojenlik": "Hayvan deneylerinde tiroid tümörü tartışmaları; kullanımı çok kısıtlı",
       "dosya": "Erythrosine, FD&C Kırmızı No: 3. Kiraz ve vişne, konserve sebze, muhallebi, tatlı, pasta ve çerezlerde kullanılır."
+    },
+    {
+      "kod": "E128",
+      "ad": "Red 2G",
+      "mevzuat": "",
+      "islev": "Renklendirici",
+      "kaynak": "Sentetik kömür katranı",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "kan hemoglobini ile karışma ihtimali vardır; çocuklarda tavsiye edilmiyor; bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Renklendirici; sentetik kömür katranı; kan hemoglobini ile karışma ihtimali vardır; çocuklarda tavsiye edilmiyor; dondurma, puding, meyveli/aromalı yoğurt, et ürünleri, sucuk, salam, sosis, marmelat ve içeceklerde kullanılır; pek çok ülkede yasaktır."
     },
     {
       "kod": "E129",
@@ -267,6 +289,17 @@
       "uzun_vade": "Saflık (PAH kalıntısı) kontrolü",
       "alerji_kanserojenlik": "Saf formda kanserojen değil",
       "dosya": "Vegetable carbon; siyah renk. Mangal kömürü boyası. Reçel, jöle ve meyan kökü şekerlemelerinde kullanılır."
+    },
+    {
+      "kod": "E154",
+      "ad": "Brown FK",
+      "mevzuat": "",
+      "islev": "Renklendirici",
+      "kaynak": "Sentetik boya karışımı",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "çocuklarda önerilmez; bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Renklendirici; sentetik 6 boya maddesinin karışımı; kurutulmuş/tütsülenmiş balık, pişmiş jambon ve cipslerde kullanılır; çocuklarda önerilmez; Amerika ve pek çok ülkede yasaklandı."
     },
     {
       "kod": "E155",
@@ -454,6 +487,17 @@
       "uzun_vade": "Düşük ADI",
       "alerji_kanserojenlik": "Azo duyarlılığı",
       "dosya": "Litholrubine BK."
+    },
+    {
+      "kod": "E181",
+      "ad": "Tannik asit",
+      "mevzuat": "",
+      "islev": "Berraklaştırma maddesi",
+      "kaynak": "Bitkisel (ağaç dalları)",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Alkolde berraklaştırma ajanı; fındık ve meşe ağacı dallarından elde edilir; doğal olarak çayda bulunur."
     }
   ]
 }

@@ -38,6 +38,17 @@
       "dosya": "Calcium ascorbate; C vitamininin kalsiyum tuzudur. 'kalsiyum oksalat' taşlarının oluşumunu artırabilir."
     },
     {
+      "kod": "E303",
+      "ad": "Potasyum askorbat",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. C vitamini'nin potasyum tuzu."
+    },
+    {
       "kod": "E304",
       "ad": "Askorbik Asidin Yağ Asidi Esterleri",
       "mevzuat": "",
@@ -104,6 +115,28 @@
       "dosya": "Propyl gallate yağlı maddelerdeki ekşimeyi önlemek için kullanılır. Meşe mazısından sağlanır."
     },
     {
+      "kod": "E311",
+      "ad": "Oktil gallat",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Bakınız: E310."
+    },
+    {
+      "kod": "E312",
+      "ad": "Dodesil gallat",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Bakınız: E310."
+    },
+    {
       "kod": "E315",
       "ad": "Eritorbik Asit",
       "mevzuat": "",
@@ -124,6 +157,28 @@
       "uzun_vade": "Sodyum yükü takibi",
       "alerji_kanserojenlik": "Çok nadir",
       "dosya": "Kimyasal yolla üretilir."
+    },
+    {
+      "kod": "E317",
+      "ad": "Eritorbik asit",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Sakkarozdan üretilir",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. Sakkarozdan üretilir."
+    },
+    {
+      "kod": "E318",
+      "ad": "Sodyum eritorbat",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan."
     },
     {
       "kod": "E319",
@@ -357,6 +412,17 @@
       "dosya": "Mineral tuz. Kaya ve kemikte bulunur. Eczacılıkta antasit ve emaye üretiminde parlatıcı olarak kullanılır."
     },
     {
+      "kod": "E343",
+      "ad": "Magnezyum fosfatlar",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. Mineral tuz."
+    },
+    {
       "kod": "E350",
       "ad": "Sodyum Malatlar",
       "mevzuat": "",
@@ -423,6 +489,17 @@
       "dosya": "Adipic acid; doğada pancar suyunda bulunan, gıdada kullanılmak üzere sentetik olarak üretilen bir gıda asididir."
     },
     {
+      "kod": "E357",
+      "ad": "Potasyum adipat",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. Mineral tuz."
+    },
+    {
       "kod": "E363",
       "ad": "Süksinik Asit",
       "mevzuat": "",
@@ -434,6 +511,61 @@
       "dosya": "Ticari olarak asetik asitten hazırlanmıştır (E260)."
     },
     {
+      "kod": "E365",
+      "ad": "Sodyum fumarat",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. Mineral tuz."
+    },
+    {
+      "kod": "E366",
+      "ad": "Potasyum fumarat",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. Mineral tuz."
+    },
+    {
+      "kod": "E367",
+      "ad": "Kalsiyum fumarat",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. Mineral tuz."
+    },
+    {
+      "kod": "E370",
+      "ad": "1,4-Heptonolakton",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. Bazı ülkelerde yasaklandı."
+    },
+    {
+      "kod": "E375",
+      "ad": "Niasin",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Doğal olarak baklagiller, süt, et ve balıkta bulunur",
+      "kisa_vade": "doz aşımında şeker hastalığı, gastrit, karaciğer/göz zararları, gut, ürik asit artışı, ciltte kızarıklık, baş ve mide ağrısı yapabilir",
+      "uzun_vade": "doz aşımında şeker hastalığı, gastrit, karaciğer/göz zararları, gut, ürik asit artışı, ciltte kızarıklık, baş ve mide ağrısı yapabilir",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. B3 vitamini; doğal olarak fasulye, bezelye ve diğer baklagillerde, süt, yumurta, et, kümes hayvanları ve balıkta bulunur; doz aşımında şeker hastalığı, gastrit, karaciğer/göz zararları, gut, ürik asit artışı, ciltte kızarıklık, baş ve mide ağrısı yapabilir."
+    },
+    {
       "kod": "E380",
       "ad": "Triamonyum Sitrat",
       "mevzuat": "",
@@ -443,6 +575,17 @@
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
       "dosya": "Sitrik asidin amonyum tuzu (E330). Karaciğer ve pankreas fonksiyonlarına müdahale edebilir."
+    },
+    {
+      "kod": "E381",
+      "ad": "Amonyum ferrik sitratlar",
+      "mevzuat": "",
+      "islev": "Antioksidan",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Antioksidan. Mineral tuz."
     },
     {
       "kod": "E385",

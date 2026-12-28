@@ -82,6 +82,17 @@
       "dosya": ""
     },
     {
+      "kod": "E913",
+      "ad": "Lanolin",
+      "mevzuat": "",
+      "islev": "Yağlayıcı, parlatıcı",
+      "kaynak": "Hayvansal (koyun yünü)",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Yağlayıcı, parlatıcı madde. Koyun yününden elde edilir."
+    },
+    {
       "kod": "E914",
       "ad": "Okside Polietilen Mumu",
       "mevzuat": "",
@@ -104,6 +115,39 @@
       "dosya": "L-Cysteine; un işleme ajanı. İnsan saçı, domuz dâhil hayvan kılı ve tavuk tüyünden elde edilebilir."
     },
     {
+      "kod": "E924",
+      "ad": "Potasyum bromat",
+      "mevzuat": "",
+      "islev": "Un işlem maddesi",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Büyük miktarlarda bulantı, kusma, diyare ve sancılara neden olabilir",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Un işleme ajanı. Büyük miktarlarda bulantı, kusma, diyare ve sancılara neden olabilir."
+    },
+    {
+      "kod": "E925",
+      "ad": "Klorin",
+      "mevzuat": "",
+      "islev": "Un işlem maddesi",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Gıdaları tahrip eder, kanserojendir",
+      "alerji_kanserojenlik": "Gıdaları tahrip eder, kanserojendir",
+      "dosya": "Un işleme ajanı. Gıdaları tahrip eder, kanserojendir; bazen mikropları öldürmek için suya karıştırılır."
+    },
+    {
+      "kod": "E926",
+      "ad": "Klorin dioksid",
+      "mevzuat": "",
+      "islev": "Un işlem maddesi",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Bakınız: E925."
+    },
+    {
       "kod": "E927b",
       "ad": "Karbamid (Üre)",
       "mevzuat": "",
@@ -113,6 +157,39 @@
       "uzun_vade": "Kısıtlı kullanım",
       "alerji_kanserojenlik": "Nadir",
       "dosya": "Unu işlemek için kullanılan bileşiklerdendir."
+    },
+    {
+      "kod": "E928",
+      "ad": "Benzol peroksid",
+      "mevzuat": "",
+      "islev": "Un işlem maddesi",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Alerjik geçmişi olanlar sakınmalıdır",
+      "alerji_kanserojenlik": "Alerjik geçmişi olanlar sakınmalıdır",
+      "dosya": "Un işleme ajanı. Unun beyazlaması için kullanılır. Alerjik geçmişi olanlar sakınmalıdır."
+    },
+    {
+      "kod": "E931",
+      "ad": "Azot",
+      "mevzuat": "",
+      "islev": "Dondurma ve paketleme gazı",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Besinleri dondurma ve vakumlu paketlemede kullanılır."
+    },
+    {
+      "kod": "E932",
+      "ad": "Azotoksit",
+      "mevzuat": "",
+      "islev": "Dondurma ve paketleme gazı",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Besinleri dondurma ve vakumlu paketlemede kullanılır."
     },
     {
       "kod": "E938",
@@ -652,6 +729,17 @@
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
       "dosya": "Triethyl citrate vücutta kısmen alkole dönüşür."
+    },
+    {
+      "kod": "E1510",
+      "ad": "Etanol (Etil alkol)",
+      "mevzuat": "",
+      "islev": "Çözücü",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Çözücü. Alkol."
     },
     {
       "kod": "E1517",

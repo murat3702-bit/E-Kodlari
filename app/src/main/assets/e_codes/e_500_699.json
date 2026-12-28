@@ -82,6 +82,17 @@
       "dosya": "Tuzlu sudan elde edilir."
     },
     {
+      "kod": "E510",
+      "ad": "Amonyum klorid",
+      "mevzuat": "",
+      "islev": "Asitlik düzenleyici, geliştirme maddesi",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Karaciğer ve böbrek fonksiyonlarına zarar verebilir",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Asit düzenleyici, geliştirme ajanı. Unlu ürünlerde kullanılır. Karaciğer ve böbrek fonksiyonlarına zarar verebilir."
+    },
+    {
       "kod": "E511",
       "ad": "Magnezyum Klorür",
       "mevzuat": "",
@@ -146,6 +157,28 @@
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
       "dosya": ""
+    },
+    {
+      "kod": "E518",
+      "ad": "Magnezyum sülfat",
+      "mevzuat": "",
+      "islev": "Asitlik düzenleyici",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Asit düzenleyici, katılaşma ajanı. Müshil olarak da kullanılır."
+    },
+    {
+      "kod": "E519",
+      "ad": "Bakır sülfat",
+      "mevzuat": "",
+      "islev": "Asitlik düzenleyici",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır."
     },
     {
       "kod": "E520",
@@ -302,6 +335,17 @@
       "dosya": ""
     },
     {
+      "kod": "E540",
+      "ad": "Dikalsiyum difosfat",
+      "mevzuat": "",
+      "islev": "Asitlik düzenleyici",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Asit düzenleyici, homojenleştirici. Bazı ülkelerde yasaklandı."
+    },
+    {
       "kod": "E541",
       "ad": "Sodyum Alüminyum Fosfat (Asidik)",
       "mevzuat": "",
@@ -322,6 +366,28 @@
       "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
       "alerji_kanserojenlik": "Helal, vegan ve vejetaryen hassasiyeti olanlar kaynağını kontrol etmeli",
       "dosya": "Bone Phosphate; Hayvan kemiklerinden üretilir; topaklanmayı önleyici, emülgatör ve fosfor kaynağı olarak kullanılır."
+    },
+    {
+      "kod": "E544",
+      "ad": "Kalsiyum polifosfatlar",
+      "mevzuat": "",
+      "islev": "Asitlik düzenleyici",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Homojenleştirici. Bazı ülkelerde yasaklandı."
+    },
+    {
+      "kod": "E545",
+      "ad": "Amonyum polifosfatlar",
+      "mevzuat": "",
+      "islev": "Asitlik düzenleyici",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Homojenleştirici. Bazı ülkelerde yasaklandı."
     },
     {
       "kod": "E551",
@@ -432,6 +498,17 @@
       "uzun_vade": "Yağ profili/kaynak kontrolü",
       "alerji_kanserojenlik": "Yok",
       "dosya": "Tüm hayvansal yağlarda ve bitkisel yağlarda bulunan doğal olarak oluşan yağ asidi. Ticari kullanım için sentetik olarak hazırlanabilir."
+    },
+    {
+      "kod": "E572",
+      "ad": "Magnezyum stearat",
+      "mevzuat": "",
+      "islev": "Asitlik düzenleyici",
+      "kaynak": "Bitkisel veya hayvansal yağ asitleri",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Homojenleştirici, tabaka önleyici."
     },
     {
       "kod": "E574",
@@ -685,6 +762,28 @@
       "uzun_vade": "Gut/ürik asit eğiliminde dikkat",
       "alerji_kanserojenlik": "Kaynak kontrolü gerekir",
       "dosya": "Tipik ürünler tatlandırılmış cipsler, çabuk hazırlanabilen şehriyeler ve parti pastalarıdır."
+    },
+    {
+      "kod": "E636",
+      "ad": "Maltol",
+      "mevzuat": "",
+      "islev": "Tat verici",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Tat verici."
+    },
+    {
+      "kod": "E637",
+      "ad": "Etil maltol",
+      "mevzuat": "",
+      "islev": "Tat verici",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Tat verici."
     },
     {
       "kod": "E640",

@@ -16,6 +16,17 @@
       "dosya": "Sorbic acid. Doğal yolla etli ve zarlı, kabuksuz meyvelerden, sentetik olarak da keten (ketene, C₂H₂O) gazından elde edilir. Deri tahrişi yapabilir."
     },
     {
+      "kod": "E201",
+      "ad": "Sodyum sorbat",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır."
+    },
+    {
       "kod": "E202",
       "ad": "Potasyum Sorbat",
       "mevzuat": "TGK Spesifikasyon Yönetmeliği (18.01.2026 / 33141; geçiş 01.03.2026) ağır metal/saflık kontrolleri izlenir. (Kontrol: 25.12.2026)",
@@ -104,6 +115,28 @@
       "dosya": "Benzoik asitten üretilmiştir (E210)."
     },
     {
+      "kod": "E216",
+      "ad": "Propil p-hidroksibenzoat",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Alerjik reaksiyonlara sebep olabilir",
+      "dosya": "Koruyucu olarak kullanılır. Alerjik reaksiyonlara sebep olabilir."
+    },
+    {
+      "kod": "E217",
+      "ad": "Sodyum propil p-hidroksibenzoat",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır. Bazı ülkelerde yasaklandı."
+    },
+    {
       "kod": "E218",
       "ad": "Metil p-Hidroksibenzoat",
       "mevzuat": "",
@@ -181,6 +214,17 @@
       "dosya": "Potassium metabisulphite Bkz. E220."
     },
     {
+      "kod": "E225",
+      "ad": "Potasyum sülfit",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Bakınız: E220."
+    },
+    {
       "kod": "E226",
       "ad": "Kalsiyum Sülfit",
       "mevzuat": "ABD (FDA): gıdada 10 ppm ve üzeri sülfit etikette belirtilmeli. (Kontrol: 25.12.2026)",
@@ -214,6 +258,50 @@
       "dosya": "Potassium hydrogen sulphite Bkz. E220."
     },
     {
+      "kod": "E230",
+      "ad": "Bifenil, Difenil",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır. Bazı ülkelerde yasaklandı."
+    },
+    {
+      "kod": "E231",
+      "ad": "2-Hidroksi bifenol",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır. Bazı ülkelerde yasaklandı."
+    },
+    {
+      "kod": "E232",
+      "ad": "Sodyum ortofenil fenol",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Bakınız: E231."
+    },
+    {
+      "kod": "E233",
+      "ad": "Tiabendazol",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır. Bazı ülkelerde yasaklandı."
+    },
+    {
       "kod": "E234",
       "ad": "Nisin",
       "mevzuat": "",
@@ -234,6 +322,39 @@
       "uzun_vade": "Yüzey kullanım limitleri içinde izlenir",
       "alerji_kanserojenlik": "Nadir",
       "dosya": "Natamycin, bakteriden sağlanan bir küf önleyicidir. Bazen kandidiyazın ilaçla tedavisinde kullanılır. Tipik ürünler et ve peynirdir."
+    },
+    {
+      "kod": "E236",
+      "ad": "Formik asit",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır. Bazı ülkelerde yasaklandı."
+    },
+    {
+      "kod": "E237",
+      "ad": "Sodyum format",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır. Bazı ülkelerde yasaklandı."
+    },
+    {
+      "kod": "E238",
+      "ad": "Kalsiyum format",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır. Bazı ülkelerde yasaklandı."
     },
     {
       "kod": "E239",
@@ -355,6 +476,17 @@
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
       "dosya": "Calcium acetate; gıda asidi ve asitlik düzenleyicidir. Ahşap alkolünün ve asetik asidin (sirke) üretiminde kullanılır."
+    },
+    {
+      "kod": "E264",
+      "ad": "Amonyum asetat",
+      "mevzuat": "",
+      "islev": "Koruyucu",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Bulantı ve kusmaya neden olabilir",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Koruyucu olarak kullanılır. Bulantı ve kusmaya neden olabilir."
     },
     {
       "kod": "E270",

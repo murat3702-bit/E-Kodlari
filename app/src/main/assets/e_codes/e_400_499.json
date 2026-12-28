@@ -643,6 +643,17 @@
       "dosya": "Gliserol ve sakkaroz esterlerinden hazırlanır."
     },
     {
+      "kod": "E474",
+      "ad": "Sukrogliseridler",
+      "mevzuat": "",
+      "islev": "Homojenleştirici",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Bazı ülkelerde yasaklanmıştır",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Homojenleştirici. Bazı ülkelerde yasaklandı."
+    },
+    {
       "kod": "E475",
       "ad": "Poligliserol Yağ Asidi Esterleri",
       "mevzuat": "",
@@ -674,6 +685,17 @@
       "uzun_vade": "ADI sınırları içinde izlenir",
       "alerji_kanserojenlik": "Nadir",
       "dosya": "Propilen glikolden hazırlanmıştır."
+    },
+    {
+      "kod": "E480",
+      "ad": "Dioktil sodyum sulfosukkinat",
+      "mevzuat": "",
+      "islev": "Homojenleştirici",
+      "kaynak": "Kaynak listede belirtilmemiş",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Kaynak listede bilgi yok",
+      "dosya": "Homojenleştirici."
     },
     {
       "kod": "E481",
