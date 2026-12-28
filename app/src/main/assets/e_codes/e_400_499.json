@@ -258,6 +258,28 @@
       "dosya": ""
     },
     {
+      "kod": "E430",
+      "ad": "Polioksietilen (8) Stearat",
+      "mevzuat": "",
+      "islev": "Kıvam artırıcı",
+      "kaynak": "Hayvansal veya bitkisel yağ asitleri (şüpheli)",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Helal, vegan ve vejetaryen hassasiyeti olanlar kaynağını kontrol etmeli",
+      "dosya": "Kıvam artırıcı; bitkisel ve hayvani yağ asitlerinden elde edilebilir."
+    },
+    {
+      "kod": "E431",
+      "ad": "Polioksietilen (40) Stearat",
+      "mevzuat": "",
+      "islev": "Kıvam artırıcı",
+      "kaynak": "Hayvansal veya bitkisel yağ asitleri (şüpheli)",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Helal, vegan ve vejetaryen hassasiyeti olanlar kaynağını kontrol etmeli",
+      "dosya": "Kıvam artırıcı; bitkisel ve hayvani yağ asitlerinden elde edilebilir."
+    },
+    {
       "kod": "E432",
       "ad": "Polisorbat 20",
       "mevzuat": "",
@@ -322,6 +344,17 @@
       "uzun_vade": "Düşük risk",
       "alerji_kanserojenlik": "Yok",
       "dosya": ""
+    },
+    {
+      "kod": "E441",
+      "ad": "Jelatin",
+      "mevzuat": "",
+      "islev": "Koyulaştırıcı, stabilizör",
+      "kaynak": "Hayvansal (domuz, sığır, kanatlı veya balık derisi, kemiği)",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Helal, vegan ve vejetaryen hassasiyeti olanlar kaynağını kontrol etmeli",
+      "dosya": "Gelatine; Koyulaştırıcı, sabitleştirici, homojenleştirici; domuz, sığır, kanatlı veya balık deri, bağ dokusu ve kemiklerinden sıcak işlemle elde edilir."
     },
     {
       "kod": "E442",

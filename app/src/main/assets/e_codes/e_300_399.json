@@ -203,6 +203,28 @@
       "dosya": "Calcium lactate bkz. E325."
     },
     {
+      "kod": "E328",
+      "ad": "Amonyum Laktat",
+      "mevzuat": "",
+      "islev": "Koruyucu, antioksidan",
+      "kaynak": "Hayvansal veya bitkisel olabilir (şüpheli)",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Helal, vegan ve vejetaryen hassasiyeti olanlar kaynağını kontrol etmeli",
+      "dosya": "Laktik asitten elde edilir; koruyucu ve antioksidan olarak kullanılır."
+    },
+    {
+      "kod": "E329",
+      "ad": "Magnezyum Laktat",
+      "mevzuat": "",
+      "islev": "Koruyucu, antioksidan",
+      "kaynak": "Hayvansal veya bitkisel olabilir (şüpheli)",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Helal, vegan ve vejetaryen hassasiyeti olanlar kaynağını kontrol etmeli",
+      "dosya": "Laktik asitten elde edilir; koruyucu ve antioksidan olarak kullanılır."
+    },
+    {
       "kod": "E330",
       "ad": "Sitrik Asit",
       "mevzuat": "",

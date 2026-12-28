@@ -346,6 +346,17 @@
       "dosya": "Xanthophylls - Lutein; sarı renk. Doğal olarak yeşil yapraklarda, kadife çiçeği ve yumurta sarısında bulunur."
     },
     {
+      "kod": "E161g",
+      "ad": "Kantaksantin",
+      "mevzuat": "",
+      "islev": "Renklendirici",
+      "kaynak": "Hayvansal veya bitkisel olabilir (şüpheli)",
+      "kisa_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "uzun_vade": "Kaynak listede sağlık etkisi bilgisi yok",
+      "alerji_kanserojenlik": "Helal, vegan ve vejetaryen hassasiyeti olanlar kaynağını kontrol etmeli",
+      "dosya": "Canthaxanthin; Renklendirici; bitki, mantar, kabuklu hayvan, balık veya tüy kaynaklı olabilir; alkolle muamele edilmiş olabilir."
+    },
+    {
       "kod": "E162",
       "ad": "Pancar Kırmızısı (Betanin)",
       "mevzuat": "",
